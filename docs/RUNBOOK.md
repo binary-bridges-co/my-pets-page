@@ -28,7 +28,7 @@ Short form of sections 1 to 3; the details and the checks are there. Steps 1 to 
 11. **CloudKit Console, Development** (https://icloud.developer.apple.com → CloudKit Database → container `iCloud.co.binarybridges.pets` → environment switch at the top: **Development**): create the record type `PublicLink` with its five fields, delete every index, set the security roles (§1, steps 1 to 3).
 12. **Deploy the schema to Production**: in the same Console, left column **Deploy Schema Changes…** → Deploy. The Production environment has no `PublicLink` type, and its API token is useless, until this is done. Switch the environment to **Production** and check the type, the fields, no index and the roles (§1, step 4).
 13. **Create the two API tokens**: left column **Tokens & Keys** (under Settings) → **API Tokens** → **+**. For production: name `my-pets-page production`, environment **Production**, Allowed Origins **Specific domains** → `https://pets.binarybridges.co`, no sign-in callback → Save, and copy the token. Then `my-pets-page development` the same way with environment **Development** and origin `http://localhost:4173` (§1, step 5).
-14. **Put the tokens in the repository**: paste the production token as `apiToken` in `config/production.json` and the development token in `config/development.json`, replacing the `PLACEHOLDER…` values, in a pull request to `main` (or hand them to an agent to open it). They are public by design; the roles protect the records. Merging it redeploys (§1, step 6). If go-live is later than `PRIVACY_EFFECTIVE_DATE` in `site/src/content/legal.ts`, change that date in the same pull request (§6).
+14. **Put the tokens in the repository**: paste the production token as `apiToken` in `config/production.json` and the development token in `config/development.json`, replacing the `PLACEHOLDER…` values, in a pull request to `main` (or hand them to an agent to open it). They are public by design; the roles protect the records. Merging it redeploys (§1, step 6). If go-live is later than `PRIVACY_EFFECTIVE_DATE` in `site/src/content/legal.ts`, change that date in the same pull request (§6). **Production token: in place since 3 Dec 2026** (`config/production.json`, issue #16); the development token is still a placeholder.
 15. **Run the go-live checks** of §3 and §6, then the device checks of §4. Tell the iOS repo (issue `binary-bridges-co/my-pets-ios#312`) the pages are live, so the Spanish App Store page and the app can use the `/es/` addresses.
 
 ## 1. CloudKit: schema, roles, tokens (CloudKit Console, after the renewal)
@@ -52,6 +52,18 @@ At https://icloud.developer.apple.com, container `iCloud.co.binarybridges.pets`,
    - `my-pets-page production`: environment Production, Allowed Origins **Specific domains** `https://pets.binarybridges.co`, no sign-in callback.
    - `my-pets-page development`: environment Development, Allowed Origins **Specific domains** `http://localhost:4173` (the local preview: `npm run build -- --config=development && npm run preview`). There is no hosted preview on AWS (one distribution, production only). If the Console refuses a `localhost` origin, stop: owner question (a second, development distribution at about the same cost, or no development token).
 6. Put the tokens in `config/production.json` and `config/development.json` (`apiToken`) in a PR. They are public by design (DESIGN §3, T18); the roles protect the records. Rotating one is a new token, the same PR, and a redeploy.
+
+   **Production, 3 Dec 2026.** The production token is in `config/production.json` (issue #16). Read-only checks against `production/public` with it, from a terminal:
+
+   | Request | Answer |
+   |---|---|
+   | `records/lookup` of an unknown name, `Origin: https://pets.binarybridges.co` | `200`, the record's `serverErrorCode` `NOT_FOUND`; `Access-Control-Allow-Origin: *` (C4 holds in Production) |
+   | The same lookup with another `Origin` | `401 AUTHENTICATION_FAILED`: the allowed origin is enforced |
+   | `records/query` on `PublicLink`, with no filter, a filter or sort on `v`, `___createTime` or `___createdBy`, or `___recordID` `NOT_EQUALS` | `BAD_REQUEST` "Type is not marked indexable: PublicLink": the cards can't be listed |
+   | `records/query` on an unknown type | `NOT_FOUND`: so `PublicLink` exists in the Production schema |
+   | `zones/list`, `records/changes` | `AUTHENTICATION_REQUIRED` |
+
+   The roles can't be read with an API token: the Console check of step 4 stays the owner's.
 
 **Phase 0 spike (first thing after step 5).** From a terminal, with the development token and a record the app saved in Development:
 

@@ -1,6 +1,6 @@
 {
-  "comment": "The page's CloudKit settings (docs/DESIGN.md §3). The API token is public by design: a web page's token is visible to every visitor and the container's security roles protect the records. PLACEHOLDER until go-live (docs/RUNBOOK.md); rotating it is a redeploy.",
+  "comment": "The page's CloudKit settings (docs/DESIGN.md §3). The API token is public by design: a web page's token is visible to every visitor and the container's security roles protect the records. Production token since 3 Dec 2026, its one allowed origin is the site (docs/RUNBOOK.md); rotating it is a redeploy.",
   "containerId": "iCloud.co.binarybridges.pets",
   "environment": "production",
-  "apiToken": "PLACEHOLDERPRODUCTIONTOKEN"
+  "apiToken": "cd7670c722e50d052c73d4ca42afa291666617a04d2c7dbea7073f9053a172d8"
 }
