@@ -42,7 +42,7 @@ My Pets keeps your pet's health record, reminders and documents on your iPhone a
 
 ## Documents
 
-**Can I give my vet a copy?** Export the carnet PDF from the pet's Health card. Its code lets another My Pets user check it against the signed record.
+**Can I give my vet a copy?** In the pet card's ··· menu, tap Share, then Export carnet PDF. Its signed QR code lets anyone with My Pets check it against the record.
 
 **Can I keep everything outside the app?** Export all your data from Settings to a file. Any copy of My Pets can import and verify it.
 

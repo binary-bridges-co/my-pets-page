@@ -10,7 +10,7 @@
 
 ## What stays with you
 
-Everything you record about your pets (records, notes, photos, documents, reminders and settings) is stored on your iPhone or iPad. If iCloud is on, a copy is kept in your private iCloud database, encrypted so only your devices can read it. Photo copies are sealed on your device before they're uploaded. Apple stores this data under your iCloud account; we have no access to it.
+Everything you record about your pets (records, notes, photos, documents, reminders and settings) is stored on your iPhone. If iCloud is on, a copy is kept in your private iCloud database, encrypted so only your devices can read it. Photo copies are sealed on your device before they're uploaded. Apple stores this data under your iCloud account; we have no access to it.
 
 When you share a pet with someone through iCloud, the people you invite can read that pet's record. When you pass a pet's record to a phone next to you, or export it to a file, it goes from your device straight to that phone or file. None of this reaches us.
 

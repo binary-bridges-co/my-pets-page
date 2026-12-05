@@ -42,7 +42,7 @@ My Pets guarda el historial de salud, los recordatorios y los documentos de tu m
 
 ## Documentos
 
-**¿Puedo darle una copia a mi veterinario?** Exporta el carnet de vacunación en PDF desde la sección Salud de tu mascota. Su código le permite a otra persona con My Pets comprobarlo contra el registro firmado.
+**¿Puedo darle una copia a mi veterinario?** En el menú ··· de la tarjeta de tu mascota, toca Compartir y luego Exportar carnet en PDF. Su código QR firmado le permite a cualquier persona con My Pets comprobarlo contra el registro.
 
 **¿Puedo guardar todo fuera de la app?** Exporta todos tus datos a un archivo desde Ajustes. Cualquier copia de My Pets puede importarlo y verificarlo.
 
