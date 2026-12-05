@@ -38,11 +38,11 @@ My Pets keeps your pet's health record, reminders and documents on your iPhone a
 
 **What does a finder see?** What you chose to show: for example your phone, your pet's name and photo, and, while it's lost, an approximate area and your message. Never your address or the exact spot. The finder needs no app.
 
-**How do I stop showing the page?** Turn the public page off for the pet, or deactivate the tag. Deactivating a tag is final; make a new link for a new tag.
+**How do I stop showing the page?** Turn off **Show the card on the web page** on the pet's Collar tag screen, or deactivate the tag. Deactivating a tag is final; make a new link for a new tag.
 
 ## Documents
 
-**Can I give my vet a copy?** Export the carnet PDF from the pet's Health card. Its code lets another My Pets user check it against the signed record.
+**Can I give my vet a copy?** In the pet card's ··· menu, tap Share, then Export carnet PDF. Its signed QR code lets anyone with My Pets check it against the record.
 
 **Can I keep everything outside the app?** Export all your data from Settings to a file. Any copy of My Pets can import and verify it.
 

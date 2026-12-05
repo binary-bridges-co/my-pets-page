@@ -8,6 +8,6 @@ export const WRONG_CLAIMS: [RegExp, string][] = [
   [/two taps|\b\d+ taps?\b/i, 'no tap counts (never checked on a device)'],
   [/diagnos/i, 'record-keeping, never diagnosis (only the disclaimer says it)'],
   [/keeps? (your pet|them|pets?) healthy|detects?\b/i, 'the app does not keep pets healthy or detect anything'],
-  [/(no|never goes to an?|a) Binary Bridges server(?! holds?)/i, 'say "no Binary Bridges server holds your records": the lost-pet card is a page on this site'],
+  [/(no|never goes to an?|a) Binary Bridges server(?! holds?)/i, 'say "no Binary Bridges server holds your records": the card of a pet is a page on this site'],
   [/send (us )?(your |real )?(pet'?s? )?records/i, 'never ask for real pet records'],
 ];

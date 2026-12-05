@@ -12,7 +12,7 @@ Esta página es una traducción de la versión en inglés en pets.binarybridges.
 
 ## Lo que se queda contigo
 
-Todo lo que registras sobre tus mascotas (registros, notas, fotos, documentos, recordatorios y ajustes) se guarda en tu iPhone o iPad. Si iCloud está activado, se guarda una copia en tu base de datos privada de iCloud, cifrada para que solo tus dispositivos puedan leerla. Las copias de las fotos se sellan en tu dispositivo antes de subirse. Apple guarda estos datos en tu cuenta de iCloud; nosotros no tenemos acceso a ellos.
+Todo lo que registras sobre tus mascotas (registros, notas, fotos, documentos, recordatorios y ajustes) se guarda en tu iPhone. Si iCloud está activado, se guarda una copia en tu base de datos privada de iCloud, cifrada para que solo tus dispositivos puedan leerla. Las copias de las fotos se sellan en tu dispositivo antes de subirse. Apple guarda estos datos en tu cuenta de iCloud; nosotros no tenemos acceso a ellos.
 
 Cuando compartes una mascota con alguien por iCloud, las personas que invitas pueden leer el registro de esa mascota. Cuando pasas el registro de una mascota a un teléfono que está a tu lado, o lo exportas a un archivo, va directamente de tu dispositivo a ese teléfono o archivo. Nada de esto nos llega.
 
@@ -22,7 +22,7 @@ La app usa tu ubicación para centrar el mapa cuando una mascota se pierde y par
 
 Cuando creas un enlace para la placa de una mascota, la app guarda un registro para ella en la base de datos pública de CloudKit de My Pets, administrada por Apple, antes de que el enlace aparezca en cualquier placa, código o cartel. Ese primer registro no contiene datos de la mascota: solo la clave pública de la placa y un aviso firmado de que no hay nada publicado, para que el enlace siga siendo tuyo.
 
-Si activas la ficha pública de una mascota (por ejemplo, cuando se pierde, o para que su placa muestre tus datos de contacto), la app guarda una ficha firmada en ese registro. Cualquier persona que tenga la placa o el enlace de la mascota puede leerla. Tú eliges qué contiene, entre:
+Enseguida, la app guarda una ficha firmada en ese registro, para que quien escanee la placa pueda contactarte. Lo hace al crear el enlace, salvo que desactives **Mostrar la ficha en la página web** en la pantalla Placa del collar de la mascota; con esa opción desactivada, la ficha solo se guarda mientras la mascota está en Modo perdido con su ficha pública activada. Cualquier persona que tenga la placa o el enlace de la mascota puede leer la ficha. Tú eliges qué contiene, entre:
 
 - el nombre, la especie, la raza, la foto y el número de microchip de tu mascota;
 - tu número de teléfono, y el nombre y el teléfono de otro contacto;

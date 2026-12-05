@@ -10,7 +10,7 @@
 
 ## What stays with you
 
-Everything you record about your pets (records, notes, photos, documents, reminders and settings) is stored on your iPhone or iPad. If iCloud is on, a copy is kept in your private iCloud database, encrypted so only your devices can read it. Photo copies are sealed on your device before they're uploaded. Apple stores this data under your iCloud account; we have no access to it.
+Everything you record about your pets (records, notes, photos, documents, reminders and settings) is stored on your iPhone. If iCloud is on, a copy is kept in your private iCloud database, encrypted so only your devices can read it. Photo copies are sealed on your device before they're uploaded. Apple stores this data under your iCloud account; we have no access to it.
 
 When you share a pet with someone through iCloud, the people you invite can read that pet's record. When you pass a pet's record to a phone next to you, or export it to a file, it goes from your device straight to that phone or file. None of this reaches us.
 
@@ -20,7 +20,7 @@ The app uses your location to centre the map when a pet is lost and to name the 
 
 When you make a link for a pet's collar tag, the app saves a record for it in My Pets' public CloudKit database, run by Apple, before the link appears on any tag, code or poster. That first record holds no pet data: only the tag's public key and a signed notice that nothing is published, so the link stays yours.
 
-If you turn on the public page for a pet (for example when it's lost, or so a collar tag shows your contact details), the app saves a signed card in that record. Anyone who has the pet's tag or link can read it. You choose what it holds, from:
+Right after that, the app saves a signed card in that record, so that whoever scans the tag can reach you. It does so when you make the link, unless you turn off **Show the card on the web page** on the pet's Collar tag screen; with it off, a card is saved only while the pet is in Lost mode with its public page on. Anyone who has the pet's tag or link can read the card. You choose what it holds, from:
 
 - your pet's name, species, breed, photo and microchip number;
 - your phone number, and another contact's name and phone;

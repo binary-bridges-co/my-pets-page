@@ -168,10 +168,10 @@ test('price: what one payment covers (#273) and a sourced comparison', () => {
   assert.equal(PRICE.comparison.note, 'Typical yearly prices of pet health record apps on the US App Store, checked November 2026.');
 });
 
-test('privacy: no Binary Bridges server holds the records, the lost-mode exception, no account; the site keeps nothing', () => {
+test('privacy: no Binary Bridges server holds the records, the exception of the collar tag page, no account; the site keeps nothing', () => {
   assert.equal(
     PRIVACY.body,
-    "No account, and no Binary Bridges server holds your records. They stay on your iPhone and in your own iCloud. The one exception is the lost-pet card you choose to publish in lost mode, with only what you choose to show.",
+    "No account, and no Binary Bridges server holds your records. They stay on your iPhone and in your own iCloud. The one exception is the card on your pet's collar tag page, with only what you choose to show.",
   );
   assert.equal(PRIVACY.site, 'This site sets no cookies and stores nothing.');
 });

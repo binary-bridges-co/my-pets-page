@@ -117,7 +117,7 @@ export const PRICE = {
 } as const;
 
 export const PRIVACY = {
-  body: "No account, and no Binary Bridges server holds your records. They stay on your iPhone and in your own iCloud. The one exception is the lost-pet card you choose to publish in lost mode, with only what you choose to show.",
+  body: "No account, and no Binary Bridges server holds your records. They stay on your iPhone and in your own iCloud. The one exception is the card on your pet's collar tag page, with only what you choose to show.",
   site: 'This site sets no cookies and stores nothing.',
   siteLabel: 'This website',
 } as const;
@@ -167,7 +167,7 @@ export const FAQ = {
     { q: 'Does My Pets replace my vet?', a: 'DISCLAIMER' },
     {
       q: "Where is my pet's data?",
-      a: 'On your iPhone and in your own iCloud. No account, and no Binary Bridges server holds your records. The one exception is the lost-pet card you choose to publish in lost mode.',
+      a: "On your iPhone and in your own iCloud. No account, and no Binary Bridges server holds your records. The one exception is the card on your pet's collar tag page, with only what you choose to show.",
     },
     { q: 'Do I need an account?', a: 'No. There is no account to create: My Pets uses the iCloud you already have.' },
     {
@@ -188,7 +188,7 @@ export const FAQ = {
     },
     {
       q: 'What is lost mode?',
-      a: 'If your pet goes missing, lost mode publishes a lost-pet card with only what you choose to show. A collar tag with an NFC chip or a printed QR code leads the finder to it, with no app needed. Lost mode and the public card start working when My Pets is released.',
+      a: "A collar tag with an NFC chip or a printed QR code leads whoever finds your pet to its card, with only what you choose to show and no app needed. If your pet goes missing, lost mode adds a lost notice to that card. The collar tag's page and lost mode start working when My Pets is released.",
     },
     { q: 'Is My Pets on Android?', a: 'Not yet. Android is on the roadmap, as a separate product, also without a subscription.' },
   ],
@@ -248,7 +248,7 @@ export const PRESS = {
     dark: 'Download the icon (dark, SVG)',
   },
   privacy:
-    "No account, and no Binary Bridges server holds the owner's records. They stay on the owner's iPhone and in their own iCloud, except the lost-pet card they choose to publish in lost mode. This website sets no cookies and stores nothing.",
+    "No account, and no Binary Bridges server holds the owner's records. They stay on the owner's iPhone and in their own iCloud, except the card on a pet's collar tag page, with only what the owner chooses to show. This website sets no cookies and stores nothing.",
 } as const;
 
 

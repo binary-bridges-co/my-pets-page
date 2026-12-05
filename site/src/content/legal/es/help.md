@@ -38,11 +38,11 @@ My Pets guarda el historial de salud, los recordatorios y los documentos de tu m
 
 **¿Qué ve quien encuentra a mi mascota?** Lo que elegiste mostrar: por ejemplo tu teléfono y el nombre y la foto de tu mascota, y, mientras está perdida, una zona aproximada y tu mensaje. Nunca tu dirección ni el punto exacto. Quien la encuentre no necesita ninguna app.
 
-**¿Cómo dejo de mostrar su ficha pública?** Desactiva la ficha pública de tu mascota, o desactiva la placa. Desactivar una placa es definitivo; crea un enlace nuevo para una placa nueva.
+**¿Cómo dejo de mostrar su ficha pública?** Desactiva **Mostrar la ficha en la página web** en la pantalla Placa del collar de tu mascota, o desactiva la placa. Desactivar una placa es definitivo; crea un enlace nuevo para una placa nueva.
 
 ## Documentos
 
-**¿Puedo darle una copia a mi veterinario?** Exporta el carnet de vacunación en PDF desde la sección Salud de tu mascota. Su código le permite a otra persona con My Pets comprobarlo contra el registro firmado.
+**¿Puedo darle una copia a mi veterinario?** En el menú ··· de la tarjeta de tu mascota, toca Compartir y luego Exportar carnet en PDF. Su código QR firmado le permite a cualquier persona con My Pets comprobarlo contra el registro.
 
 **¿Puedo guardar todo fuera de la app?** Exporta todos tus datos a un archivo desde Ajustes. Cualquier copia de My Pets puede importarlo y verificarlo.
 
