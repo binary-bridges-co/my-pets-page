@@ -38,7 +38,7 @@ My Pets guarda el historial de salud, los recordatorios y los documentos de tu m
 
 **¿Qué ve quien encuentra a mi mascota?** Lo que elegiste mostrar: por ejemplo tu teléfono y el nombre y la foto de tu mascota, y, mientras está perdida, una zona aproximada y tu mensaje. Nunca tu dirección ni el punto exacto. Quien la encuentre no necesita ninguna app.
 
-**¿Cómo dejo de mostrar su ficha pública?** Desactiva la ficha pública de tu mascota, o desactiva la placa. Desactivar una placa es definitivo; crea un enlace nuevo para una placa nueva.
+**¿Cómo dejo de mostrar su ficha pública?** Desactiva **Mostrar la ficha en la página web** en la pantalla Placa del collar de tu mascota, o desactiva la placa. Desactivar una placa es definitivo; crea un enlace nuevo para una placa nueva.
 
 ## Documentos
 

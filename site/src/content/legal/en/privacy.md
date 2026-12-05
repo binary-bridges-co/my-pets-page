@@ -20,7 +20,7 @@ The app uses your location to centre the map when a pet is lost and to name the 
 
 When you make a link for a pet's collar tag, the app saves a record for it in My Pets' public CloudKit database, run by Apple, before the link appears on any tag, code or poster. That first record holds no pet data: only the tag's public key and a signed notice that nothing is published, so the link stays yours.
 
-If you turn on the public page for a pet (for example when it's lost, or so a collar tag shows your contact details), the app saves a signed card in that record. Anyone who has the pet's tag or link can read it. You choose what it holds, from:
+Right after that, the app saves a signed card in that record, so that whoever scans the tag can reach you. It does so when you make the link, unless you turn off **Show the card on the web page** on the pet's Collar tag screen; with it off, a card is saved only while the pet is in Lost mode with its public page on. Anyone who has the pet's tag or link can read the card. You choose what it holds, from:
 
 - your pet's name, species, breed, photo and microchip number;
 - your phone number, and another contact's name and phone;

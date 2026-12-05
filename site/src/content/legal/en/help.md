@@ -38,7 +38,7 @@ My Pets keeps your pet's health record, reminders and documents on your iPhone a
 
 **What does a finder see?** What you chose to show: for example your phone, your pet's name and photo, and, while it's lost, an approximate area and your message. Never your address or the exact spot. The finder needs no app.
 
-**How do I stop showing the page?** Turn the public page off for the pet, or deactivate the tag. Deactivating a tag is final; make a new link for a new tag.
+**How do I stop showing the page?** Turn off **Show the card on the web page** on the pet's Collar tag screen, or deactivate the tag. Deactivating a tag is final; make a new link for a new tag.
 
 ## Documents
 
