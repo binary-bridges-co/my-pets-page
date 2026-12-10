@@ -1,15 +1,17 @@
 // Without JavaScript the page is state A in both languages: true, and all a visitor needs (plan §
-// Acceptance 7). Published cards need the script; the bare text says how to reach the family.
+// Acceptance 7). Published cards need the script; A says so and how to reach the family (§15 r4: the
+// chip holds the link only, so A never sends the visitor back to the tag).
 import { expect, scenarios, test } from './support';
 
 test.use({ javaScriptEnabled: false });
 
-test('a tag link shows the bare text in English and Spanish, with the privacy line', async ({ page, log }) => {
-  const response = await page.goto(`/p/${scenarios.lost.id}#${scenarios.lost.fragments.verified}`);
+test('a tag link shows A in English and Spanish, with the privacy line', async ({ page, log }) => {
+  const response = await page.goto(`/p/${scenarios.lost.id}#${scenarios.lost.fragments.old}`);
   expect(response?.status()).toBe(200);
   const text = (await page.textContent('main')) ?? '';
-  expect(text).toContain("This tag's details are on its NFC chip. Hold your phone to the tag, or call the number engraved on its back.");
-  expect(text).toContain('Los datos de esta placa están en su chip NFC.');
+  expect(text).toContain("We can't show this card right now. Call the number engraved on the tag.");
+  expect(text).toContain('No podemos mostrar esta ficha ahora. Llama al número grabado en la placa.');
+  expect(text).not.toContain('NFC');
   expect(text).toContain("My Pets doesn't know when the tag is scanned.");
   await expect(page.locator('p[lang="es"]').first()).toBeVisible();
   expect(log.some((r) => r.url.startsWith('https://'))).toBe(false);

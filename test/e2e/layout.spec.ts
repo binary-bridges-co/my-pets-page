@@ -7,8 +7,7 @@ const PAGES: [string, string | undefined][] = [
   ['lostLongName', undefined],
   ['lostMessageLong', undefined],
   ['published', undefined],
-  ['notFound', 'verified'],
-  ['notFound', 'forged'],
+  ['notFound', 'old'],
   ['deactivated', undefined],
   ['throttled', undefined],
 ];

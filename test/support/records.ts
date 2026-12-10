@@ -2,12 +2,13 @@
 // reserved 555-01xx range; nothing here is anyone's data.
 import { getPublicKeyAsync, signAsync } from '@noble/ed25519';
 import { jcs } from '../../src/jcs';
-import { linkIdOf } from '../../src/fragment';
+import { linkIdOf } from '../../src/link';
 import { hex } from '../../src/ed25519';
 import type { ReaderRecord } from '../../src/reader';
 
 export const CARD_TAG = 'mypets/public-card/v1';
 export const OP_TAG = 'mypets/public-card-op/v1';
+/** The chip card's tag of revisions 1 to 3; since r4 a wrong tag like any other (§15.4). */
 export const CHIP_TAG = 'mypets/tag-card/v1';
 
 export interface TagKey {
@@ -164,8 +165,9 @@ export function lookupAnswer(names: readonly string[], records: readonly ReaderR
   };
 }
 
-/** A tag's fragment (§15.5): `1.` + base64url(card ‖ salt ‖ key ‖ sig), the card signed under the chip tag. */
-export async function fragment(key: TagKey, chipCard: Record<string, unknown>, o: { signer?: TagKey; tag?: string; sent?: Uint8Array } = {}): Promise<string> {
+/** The fragment a tag written before §15 r4 carries: `1.` + base64url(card ‖ salt ‖ key ‖ sig), the card
+ * signed under the old chip tag. The page never reads it; tests put it on links to prove that. */
+export async function oldFragment(key: TagKey, chipCard: Record<string, unknown>, o: { signer?: TagKey; tag?: string; sent?: Uint8Array } = {}): Promise<string> {
   const bytes = utf8(jcs(chipCard));
   const sig = await sign(o.signer ?? key, o.tag ?? CHIP_TAG, bytes);
   const sent = o.sent ?? bytes;
@@ -178,6 +180,7 @@ export async function fragment(key: TagKey, chipCard: Record<string, unknown>, o
   return `1.${toBase64Url(p)}`;
 }
 
+/** The card an old fragment carried. */
 export function chipCard(name = 'Tag Dog'): Record<string, unknown> {
   return {
     v: 1,

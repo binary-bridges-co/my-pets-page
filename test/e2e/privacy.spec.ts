@@ -7,11 +7,11 @@ const CLOUDKIT = 'https://api.apple-cloudkit.com/';
 
 
 for (const [name, fragment] of [
-  ['lost', 'verified'],
+  ['lost', 'old'],
   ['published', undefined],
-  ['notFound', 'verified'],
+  ['notFound', 'old'],
   ['deactivated', undefined],
-  ['throttled', 'verified'],
+  ['throttled', 'old'],
 ] as const) {
   test(`${name}${fragment ? ' with a fragment' : ''}: one lookup, nothing else leaves, nothing stored`, async ({ page, context, log, baseURL }) => {
     await context.addInitScript(STORAGE_WATCH);

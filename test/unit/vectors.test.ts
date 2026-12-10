@@ -1,13 +1,15 @@
-// The page's verifier and fragment reader against Spec/vectors/public-card.json (the copy in
-// test/spec, see SPEC_SOURCE): every signature and fragment case gives its declared result, and the
-// card cases read as chip cards.
+// The page's verifier and reader against Spec/vectors/public-card.json (the copy in test/spec, see
+// SPEC_SOURCE), Spec §15 r4: every signature, card and reader case gives its declared result, and the
+// page reads each layout's link (a bare link, no fragment) as its id.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import vectors from '../spec/public-card.json';
+import { checkCard, readSigned } from '../../src/card';
 import { keyPassesRules, verifyStrict } from '../../src/ed25519';
 import { hex } from '../../src/ed25519';
-import { fromBase64Url, linkIdOf, readChipCard, readFragment, signedMessage } from '../../src/fragment';
+import { linkIdOf, pathLinkId, signedMessage } from '../../src/link';
 import { type FieldValue, readRecords, type ReaderRecord } from '../../src/reader';
+import { fromBase64Url } from '../support/base64url';
 
 export interface Case {
   name: string;
@@ -17,10 +19,10 @@ export interface Case {
   [k: string]: unknown;
 }
 
+// Revision 4 removes the chip card's tag: a signature case names `card` or `operation` only.
 const TAGS: Record<string, string> = {
   card: 'mypets/public-card/v1',
   operation: 'mypets/public-card-op/v1',
-  chipCard: 'mypets/tag-card/v1',
 };
 
 export function fromHex(text: string): Uint8Array {
@@ -40,31 +42,30 @@ async function signature(c: Case): Promise<string> {
   return (await verifyStrict(key, signedMessage(tag, fromHex(c.messageHex as string)), sig)) ? 'valid' : 'sig.invalid';
 }
 
-async function fragment(c: Case): Promise<string> {
-  const url = new URL(c.url as string);
-  const r = await readFragment(url.hash.slice(1), url.pathname.replace('/p/', '').toUpperCase());
-  if (r.kind === 'copy' || r.kind === 'linkOnly') return 'valid';
-  if (r.kind === 'unsupported') return 'fragment.unsupportedVersion';
-  return r.code;
-}
-
 function kind(name: string, min: number, run: (c: Case) => Promise<string> | string, expected: (c: Case) => string = want): void {
   const of = cases.filter((c) => c.kind === name);
   test(`public-card.json has at least ${min} ${name} cases`, () => assert.ok(of.length >= min, `${of.length}`));
   for (const c of of) test(`${name}: ${c.name}`, async () => assert.equal(await run(c), expected(c)));
 }
 
-kind('signature', 16, signature);
-kind('fragment', 10, fragment);
-// A valid card holding `lost` or `photo` is card.invalid on a chip (§15.5).
+kind('signature', 13, signature);
+// A card case reads as a record's card (§15.3); there is no chip card any more (§15.5 removed in r4).
+kind('card', 32, (c) => {
+  const read = readSigned(new TextEncoder().encode(c.input as string), (parsed) => checkCard(parsed));
+  return typeof read === 'string' ? read : 'valid';
+});
+
+// The link on each chip (§15.2 r4): the bare link, which the page reads as the case's id.
 kind(
-  'card',
-  32,
+  'layout',
+  4,
   (c) => {
-    const read = readChipCard(new TextEncoder().encode(c.input as string));
-    return typeof read === 'string' ? read : 'valid';
+    if (c.expect !== 'valid') return c.error as string;
+    const url = new URL(c.url as string);
+    assert.equal(url.hash, '', 'a tag link has no fragment');
+    assert.equal(url.host, c.domain);
+    return pathLinkId(url.pathname) === c.id ? 'valid' : 'not the id';
   },
-  (c) => (c.expect === 'valid' && /"(lost|photo)":/.test(c.input as string) ? 'card.invalid' : want(c)),
 );
 
 // §15.8 r2's reader cases (public-card.json version 3, §15.3 r3): the records of one lookup, as CloudKit fields
@@ -117,8 +118,13 @@ function readerExpected(c: Case): string {
   return canonical(want);
 }
 
-test('public-card.json is version 3 (§15 r3)', () => assert.equal((vectors as { version: number }).version, 3));
-kind('reader', 44, reader, readerExpected);
+test('public-card.json is version 4 (§15 r4): 112 cases and no fragment', () => {
+  assert.equal((vectors as { version: number }).version, 4);
+  assert.equal(cases.length, 112);
+  assert.equal(cases.filter((c) => c.kind === 'fragment').length, 0);
+  assert.ok(!cases.some((c) => c.kind === 'signature' && c.tag === 'chipCard'));
+});
+kind('reader', 43, reader, readerExpected);
 
 test('the §15.3 r3 cases are there and card_version_2 is gone', () => {
   const names = new Set(cases.map((c) => c.name));

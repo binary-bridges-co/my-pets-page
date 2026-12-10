@@ -302,14 +302,6 @@ h2 {
   font-weight: 600;
 }
 
-.refused {
-  margin: 0 0 var(--space);
-  padding: 12px var(--space);
-  border-left: 4px solid var(--lost);
-  background: var(--card);
-  font-weight: 700;
-}
-
 .footer {
   color: var(--muted);
   font-size: 0.9375rem;

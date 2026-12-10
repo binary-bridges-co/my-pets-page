@@ -2,9 +2,9 @@
 
 Status: proposal, 9 Nov 2026. A static site: one HTML page, one stylesheet and one script, on a free host.
 Plan: `.claude/PRPs/plans/phase-8-static-page.plan.md` in `binary-bridges-co/my-pets-ios` (umbrella § "Amendment round 2").
-Contract: Spec §15 revision 3 (`Spec/envelope-v1.md` §15.3 r3 and §15.7–§15.12 r2) and `Spec/vectors/public-card.json` version 3, copied here with a pinned commit (`test/spec/SPEC_SOURCE`). §15 r2 merged in the iOS repo on 10 Nov 2026 (8b2, iOS PR #176, vectors at `3b58a938`); r3 (11 Nov 2026, #166 (iOS)) adds the card's `v` 2 with `lost.message`, vectors at `35f790dd`. The page's reader runs all its `reader` cases (§12).
+Contract: Spec §15 revision 4 (`Spec/envelope-v1.md` §15.2 r4, §15.3 r3, §15.7–§15.12 r4) and `Spec/vectors/public-card.json` version 4, copied here with a pinned commit (`test/spec/SPEC_SOURCE`). §15 r2 merged in the iOS repo on 10 Nov 2026 (8b2, iOS PR #176, vectors at `3b58a938`); r3 (11 Nov 2026, #166 (iOS)) adds the card's `v` 2 with `lost.message`, vectors at `35f790dd`; r4 (10 Dec 2026, #857 (iOS)) makes every tag link-only and removes the fragment, vectors at `36f044eb`. The page's reader runs all its `reader` cases (§12).
 
-Reused from the archived Kotlin server (`binary-bridges-co/my-pets-server`): the page design, its states and strings in English and Spanish, the stylesheet, the fragment reader and the cofactorless Ed25519 verifier on vendored `@noble/ed25519`, and the server's DESIGN §7 (states, budget), §8 (headers), §10 (app links) and §12 (threats T5, T6, T8). Everything server-only (controllers, Postgres, rate limits, Traefik) is gone.
+Reused from the archived Kotlin server (`binary-bridges-co/my-pets-server`): the page design, its states and strings in English and Spanish, the stylesheet, the fragment reader (removed with §15 r4) and the cofactorless Ed25519 verifier on vendored `@noble/ed25519`, and the server's DESIGN §7 (states, budget), §8 (headers), §10 (app links) and §12 (threats T5, T6, T8). Everything server-only (controllers, Postgres, rate limits, Traefik) is gone.
 
 ## 1. Goals and non-goals
 
@@ -48,7 +48,7 @@ flowchart LR
 
 `scripts/build.mjs` runs Astro first (it owns and empties `dist/`), then the card build, which fails if Astro wrote any path it owns. Astro's telemetry is off before Astro is imported. The homepage's launch state (App Store state and id, release date, launch-price end date, press address, video, screenshots) is one file, `site/src/config/launch.ts`; `--launch=fixture` builds the released state with test media for CI.
 
-Source of the homepage: `site/` (`astro.config.mjs`, `src/pages/`, `src/layouts/`, `src/components/` ported from bb-homepage, `src/content/en.ts` for every word, `src/lib/launch.ts` for the launch logic, `src/styles/tokens.css` pinned from bb-context). Source of the card page: `src/` (TypeScript: `page.ts` entry, `cloudkit.ts`, `reader.ts`, `card.ts`, `chipCard` rules, `fragment.ts`, `ed25519.ts`, `jcs.ts`, `jpeg.ts`, `render.ts`, `text.ts`, `where.ts`, `strings/{en,es}.json`), `vendor/` (pinned `@noble/ed25519`), `config/` (container, environment, token per deploy), `scripts/` (build, vendor and Spec checks, budget, headers check, local preview).
+Source of the homepage: `site/` (`astro.config.mjs`, `src/pages/`, `src/layouts/`, `src/components/` ported from bb-homepage, `src/content/en.ts` for every word, `src/lib/launch.ts` for the launch logic, `src/styles/tokens.css` pinned from bb-context). Source of the card page: `src/` (TypeScript: `page.ts` entry, `cloudkit.ts`, `reader.ts`, `card.ts`, `link.ts`, `ed25519.ts`, `jcs.ts`, `jpeg.ts`, `render.ts`, `text.ts`, `where.ts`, `strings/{en,es}.json`), `vendor/` (pinned `@noble/ed25519`), `config/` (container, environment, token per deploy), `scripts/` (build, vendor and Spec checks, budget, headers check, local preview).
 
 ## 3. CloudKit Web Services (phase 0)
 
@@ -69,7 +69,7 @@ Sources, read 5–9 Nov 2026: CloudKit Web Services Reference (archive, last upd
 
 Everything CloudKit-specific sits behind one function, `lookup()` in `src/cloudkit.ts`: names in, records or a failure out. The reader (§4) works on `{name, fields: {key: {type, bytes | value}}}` and doesn't know CloudKit's wire form.
 
-## 4. The reader (Spec §15.8 r2)
+## 4. The reader (Spec §15.8 r4)
 
 The page asks for `<id>` and `<id>.1` … `<id>.7` in one lookup and, for each record found, ignores it with the first failing code:
 1. **Record** (`record.invalid`): its name is one of the eight asked for (exact upper case); exactly the fields `v` (Int64 `1`), `key` (Bytes 32), `body` (Bytes 1–4096), `sig` (Bytes 64) and optionally `photo` (Bytes 1–102400); an operation (a body that is a JSON object with an `op` member) has no `photo`.
@@ -77,21 +77,21 @@ The page asks for `<id>` and `<id>.1` … `<id>.7` in one lookup and, for each r
 3. **Photo** (`photo.mismatch`, `photo.invalid`): the bytes are present when the card names one, absent when it doesn't, hash to `photo.sha256` and pass the JPEG rule with `w` and `h`. A failure drops the photo, never the card.
 4. **Age**: a card or an `unpublish` whose `published` is more than 395 days before the visitor's clock is `published.stale` (exactly 395 days is accepted). A `deactivate` never ages out.
 
-Then: any accepted `deactivate` → **deactivated**; else the greatest `published` decides (a tie goes to the operation, then to the lower name): a card → **published**, an `unpublish` → **unpublished**; nothing accepted → **not published**. The same code runs every `reader` case of `public-card.json` in Node.
+Then: any accepted `deactivate` → **deactivated**; else the greatest `published` decides (a tie goes to the operation, then to the lower name): a card → **published**, an `unpublish` → **unpublished**; nothing accepted → **not published**, with no fallback (r4). The same code runs every `reader` case of `public-card.json` in Node.
 
 ## 5. States
 
 | # | State | When | What the visitor sees |
 |---|---|---|---|
-| A | Bare | No JavaScript; unpublished (the fragment is ignored, §15.8 r2); or not published with no fragment or a link-only one | "This tag's details are on its NFC chip. Hold your phone to the tag, or call the number engraved on its back." |
+| A | Static | No JavaScript, or the lookup still running | H's text, in English and Spanish: "We can't show this card right now. Call the number engraved on the tag." (§15 r4: the chip holds the link only, so A never sends the visitor back to the tag) |
 | B | Published | The reader selected a card without `lost` | "Hi, I'm Luna", the breed line, the photo (from the record's bytes as a `blob:` URL), Call / Message, Important rows, My vet, footer "Published by my family · updated 2 min ago." |
 | C | Published and lost | The selected card has `lost` | B plus the lost band, the Last seen row and Send where I am. A `v` 2 card's `lost.message` (§15.3 r3) is quoted in the band under "My family says:", as plain text |
-| D | Deactivated | An accepted `deactivate` | "This tag is no longer active." The fragment is ignored |
-| E | The tag's copy | Not published (or the lookup failed) and a fragment that verifies | The copy, "Details on the tag · written 2 Oct. My Pets hasn't checked who wrote them." No lost band, never "Published by" |
-| F | Refused fragment | Not published (or the lookup failed) and a fragment that fails | "These details don't match this tag's link", then A's text; nothing from the fragment |
+| D | Deactivated | An accepted `deactivate` | "This tag is no longer active." |
+| E | Not published | No accepted record (none, only the reservation, or none that passes), or an `unpublish` decides (§15.8 r4) | "This pet's card isn't published." / "La ficha de esta mascota no está publicada.", the app's copy. No fallback |
 | G | Not a tag link | The path isn't `/p/<link id>` | "This isn't a My Pets tag link." |
-| H | Can't reach the card | The lookup failed (offline, timeout, CloudKit error, an answer that doesn't parse) and no fragment | "We can't show this card right now. Call the number engraved on the tag." No retry |
-| — | Published + fragment | Both | B or C: a published card always wins |
+| H | Can't reach the card | The lookup failed (offline, timeout, CloudKit error, an answer that doesn't parse) | "We can't show this card right now. Call the number engraved on the tag." No retry |
+
+F is gone with §15 r4 (it was the refused fragment), and E is no longer the tag's copy. The link is the path alone (§15.2 r4): a fragment on the URL (a tag written before r4, a pasted link) is never read and changes nothing, in any state.
 
 Every state's footer carries the privacy line (owner Q-R2-2): "My Pets doesn't know when the tag is scanned. Like any website, the page's host and Apple's iCloud see the visitor's internet address."
 
@@ -102,8 +102,8 @@ Language: English or Spanish from `navigator.languages` (the first entry whose p
 ## 6. What the script does (and only this)
 
 1. Parses the id from the path (§15.2); a bad one is state G.
-2. Sends **one** request (C1): `credentials: 'omit'`, `referrerPolicy: 'no-referrer'`, `cache: 'no-store'`, a 10 s `AbortSignal.timeout` where the browser has it. The fragment never leaves the page.
-3. Runs the reader (§4) and renders B, C or D, or falls back to the fragment (E, F) or to A or H.
+2. Sends **one** request (C1): `credentials: 'omit'`, `referrerPolicy: 'no-referrer'`, `cache: 'no-store'`, a 10 s `AbortSignal.timeout` where the browser has it. A fragment on the URL is never read, so it never leaves the page.
+3. Runs the reader (§4) and renders B, C, D or E, or H when the lookup failed.
 4. Send where I am (state C): one location fix on tap, built into an `sms:` message the finder opens and sends; nothing is sent anywhere by the page.
 5. Nothing else: no storage (cookies, `localStorage`, `sessionStorage`, IndexedDB), no service worker, no prefetch, no timers beyond the request's timeout, no `innerHTML` (Trusted Types are enforced).
 
@@ -191,18 +191,20 @@ Portability: Cloudflare Pages reads `_headers` and `_redirects` as they are (`np
 
 | # | Threat | Mitigation | Rest risk |
 |---|---|---|---|
-| T5 | XSS through card or fragment text | Text-only rendering (`textContent`), strict CSP with no inline script or style, Trusted Types, tests with hostile names | Low |
-| T6 | Phishing through a crafted fragment on a real link | Fragment shown only when its key hashes to the id and its signature verifies; else state F; never called "published" | Low |
+| T5 | XSS through card text | Text-only rendering (`textContent`), strict CSP with no inline script or style, Trusted Types, tests with hostile names | Low |
+| T6 | Phishing through a crafted fragment on a real link | Gone with §15 r4: the page never reads a fragment | None |
 | T8 | Visitor tracking by us | No analytics, storage or cookies; the one lookup with `credentials: 'omit'` and no referrer; no third-party asset; the host's analytics off; tests record every request | The host and Apple see the visitor's address and the link id, stated on the page (§5) |
-| T16 | A forged or replayed record | §4: only the tag key's signature is accepted; the newest signed state wins; deactivate is final; 395-day age limit | A squatter on `<id>` before the reservation: the page shows the fragment or A (Spec §15.11) |
+| T16 | A forged or replayed record | §4: only the tag key's signature is accepted; the newest signed state wins; deactivate is final; 395-day age limit | A squatter on `<id>` before the reservation: the page says the card isn't published (Spec §15.11) |
 | T17 | A hostile photo | Never decoded by us before the marker walk; hash and JPEG rule first; shown from a `blob:` URL only | The browser's own decoder |
 | T18 | The token is abused | It reads only what is public by link; the World role can't write; Allowed Origins stops other sites embedding it | Scripts can read records by name, as anyone can |
 | T19 | Supply chain | No runtime dependency but the vendored, hash-pinned `@noble/ed25519`; dev tools pinned exactly (Astro, Tailwind and their tree included, in the lock file); actions pinned by SHA. Nothing of Astro's tree ships but HTML, CSS and fonts | Standard; Astro's dev tree is large |
 | T20 | The homepage leaks or tracks | No script (`script-src 'none'`), same-origin resources only, no cookie or storage; the App Store link uses `?ct=` for attribution, not a referrer; the banner request is Safari's own and disclosed | Apple sees a Safari visitor once the banner meta is set |
 
-## 12. Spec §15 r3
+## 12. Spec §15 r4
 
-`test/spec/public-card.json` is my-pets-ios `35f790dd:Spec/vectors/public-card.json` (version 3, 135 cases), pinned by SHA-256 in `test/spec/SPEC_SOURCE` and checked in CI (`npm run check:spec`; `IOS_REPO=<checkout>` also compares the bytes). `test/unit/vectors.test.ts` runs its 16 signature, 10 fragment, 32 card and 44 reader cases through the page's own code (the other 33 cases, secrets, link ids, NDEF and layout, are for writers). The page was built against the round-2 plan and the 8b2 draft with `SPEC15R2` markers; the merged vectors settled every one (the record table and eight names, the body shape picking the tag, a photo beside an operation, the 395-day rule with a `deactivate` never ageing out, the selection, and "unpublished" not falling back to the fragment), and the markers are gone. No disagreement between §15 r2 and its vectors was found. Revision 3 (card `v` 1, or `v` 2 exactly when it has `lost.message`, a text 200; any other integer `v` is `card.unsupportedVersion`, a mismatch `card.invalid`; chip cards, fragments and operations stay `v` 1) replaced `card_version_2` with `card_version_3` and added the message cases; the page passes all of them.
+`test/spec/public-card.json` is my-pets-ios `36f044eb:Spec/vectors/public-card.json` (version 4, 112 cases), pinned by SHA-256 in `test/spec/SPEC_SOURCE` and checked in CI (`npm run check:spec`; `IOS_REPO=<checkout>` also compares the bytes). `test/unit/vectors.test.ts` runs its 13 signature, 32 card and 43 reader cases through the page's own code, reads each of the 4 layout cases' link as its id, and checks the file has no `fragment` case and no chip card signature (the other 20 cases, secrets, link ids and NDEF, are for writers).
+
+History. The page was built against the round-2 plan and the 8b2 draft; the merged r2 vectors settled every question (the record table and eight names, the body shape picking the tag, a photo beside an operation, the 395-day rule with a `deactivate` never ageing out, the selection). Revision 3 (card `v` 2 exactly when it has `lost.message`) replaced `card_version_2` with `card_version_3` and added the message cases. Revision 4 (#857 (iOS), 10 Dec 2026) makes every tag carry the link only: it removes the fragment, the chip card and its signature, the `fragment.malformed` and `fragment.unsupportedVersion` codes and their 27 cases, and adds the link's layout on each chip. The page dropped its fragment reader, the tag's copy (old E) and the refused fragment (F) with it; a link with no accepted record now says the card isn't published. No disagreement between §15 r4 and its vectors was found.
 
 When §15 changes: copy the new file, update `SPEC_SOURCE` (commit and SHA-256), run `npm test`. If the change adds something the page shows, add a scenario in `test/support/scenarios.ts` (at the end, so the other scenarios' keys stay the same), run `npm run fixtures` and commit `test/fixtures/scenarios.json`.
 
@@ -210,10 +212,10 @@ When §15 changes: copy the new file, update `SPEC_SOURCE` (commit and SHA-256),
 
 - **Unit** (`npm test`, Node's test runner on esbuild bundles): the Spec vectors (`test/unit/vectors.test.ts`), the reader on synthetic records (`reader.test.ts`), the lost band's message on a fake DOM (`render.test.ts`), `cloudkit.ts` on answers shaped from the reference (`cloudkit.test.ts`), dates and languages (`text.test.ts`), and that the committed browser fixtures are current (`fixtures.test.ts`).
 - **Browser** (`npm run test:e2e`, Playwright on Chromium, Firefox and WebKit): the built `dist/` served by `scripts/preview.mjs` with the host's `_headers` and `_redirects`. CloudKit is answered from `test/fixtures/scenarios.json` (generated by `npm run fixtures` from `test/support/scenarios.ts`, synthetic keys); every other request that leaves the preview is aborted. Every test fails on a CSP violation. The specs:
-  - `states.spec.ts`: every state A–H, a lost card's message in English and Spanish, a published card over the fragment, deactivated and unpublished ignoring it, the newest state across names, a failed photo left out, hostile text, Spanish;
-  - `privacy.spec.ts`: exactly one request leaves the site (the lookup, a CORS-simple POST with no preflight, no referrer, no cookie), the fragment in no URL or body, no cookie, `localStorage`, `sessionStorage`, IndexedDB or service worker use, only own assets, and the built script's only network call and only `https://` origin are CloudKit's;
+  - `states.spec.ts`: every state B–H, a lost card's message in English and Spanish, an old tag's fragment never read (published, not published, unpublished, deactivated and unreachable all as without it), the newest state across names, a failed photo left out, hostile text, Spanish;
+  - `privacy.spec.ts`: exactly one request leaves the site (the lookup, a CORS-simple POST with no preflight, no referrer, no cookie), an old fragment in no URL or body, no cookie, `localStorage`, `sessionStorage`, IndexedDB or service worker use, only own assets, and the built script's only network call and only `https://` origin are CloudKit's;
   - `where.spec.ts`: Send where I am with a mocked location, in English and Spanish, with no request after the tap;
-  - `nojs.spec.ts`: JavaScript off shows state A in both languages, the 404 notice and the home;
+  - `nojs.spec.ts`: JavaScript off shows state A in both languages, with no NFC text, the 404 notice and the home;
   - `a11y.spec.ts`: axe-core with no violation on every state in light and dark, the keyboard order of state C, reduced motion;
   - `layout.spec.ts`: 320, 375, 768, 1024, 1440 and 1920 px in light and dark, no sideways scroll, the Call button on screen and at least 44 px tall;
   - `legal.spec.ts`: the six Help, Privacy and Terms pages: axe at 320 and 1024 px in both themes, no sideways scroll, language, headings, landmarks, canonical and `hreflang` twins, the language link, the footer links on every site page, the effective date, no placeholder, no script, no request outside the site, no storage.
