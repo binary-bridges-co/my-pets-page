@@ -1,9 +1,9 @@
 // The recorded fake of CloudKit for the browser tests: one link per scenario, with the answer its
-// lookup gets (shaped from the Web Services Reference, docs/DESIGN.md §3) and the tag fragments to
-// try on it. Written to test/fixtures/scenarios.json by scripts/gen-fixtures.mjs; a unit test checks
+// lookup gets (shaped from the Web Services Reference, docs/DESIGN.md §3) and the fragments of tags
+// written before Spec §15 r4, which the page must ignore. Written to test/fixtures/scenarios.json by scripts/gen-fixtures.mjs; a unit test checks
 // the committed file is what this code makes. Synthetic only.
 import { recordNames } from '../../src/reader';
-import { card, chipCard, fragment, lookupAnswer, operation, PHOTO, record, sha256Hex, tagKey, toBase64, utf8 } from './records';
+import { card, chipCard, lookupAnswer, oldFragment, operation, PHOTO, record, sha256Hex, tagKey, toBase64, toBase64Url } from './records';
 
 /** The clock the browser tests fix (Playwright's page.clock). */
 export const NOW = '2026-11-04T23:15:00.000Z';
@@ -14,7 +14,7 @@ export interface Scenario {
   status: number;
   /** The answer's body: JSON, or text when it isn't (a malformed answer). */
   body: unknown;
-  /** Fragments (without `#`) to put on this link. */
+  /** Fragments (without `#`) to put on this link: what tags written before §15 r4 carry. Never read. */
   fragments: Record<string, string>;
 }
 
@@ -25,24 +25,16 @@ export async function scenarios(): Promise<{ now: string; photoBase64: string; s
   const add = async (name: string, make: (k: Awaited<ReturnType<typeof tagKey>>, names: string[]) => Promise<{ status?: number; body: unknown }>) => {
     const key = await tagKey(n++);
     const names = recordNames(key.id);
-    const other = await tagKey(200 + n);
     const { status, body } = await make(key, names);
-    const tagged = chipCard('Tag Dog');
-    const altered = utf8(JSON.stringify(tagged).replace('Tag Dog', 'Tag Dug'));
     out[name] = {
       id: key.id,
       status: status ?? 200,
       body,
       fragments: {
-        verified: await fragment(key, tagged),
-        hostile: await fragment(key, chipCard('<img src=x onerror=alert(1)>')),
-        otherLink: await fragment(other, tagged),
-        forged: await fragment(key, tagged, { signer: other }),
-        altered: await fragment(key, tagged, { sent: altered }),
-        wrongTag: await fragment(key, tagged, { tag: 'mypets/public-card/v1' }),
-        withLost: await fragment(key, { ...tagged, lost: { since: '2026-11-04T06:10:00-05:00' } }),
+        // An r3 tag's full fragment, signed by this link's own key: before r4 it showed "Tag Dog".
+        old: await oldFragment(key, chipCard('Tag Dog')),
+        oldLinkOnly: `1.${toBase64Url(Uint8Array.from({ length: 16 }, (_, i) => i))}`,
         malformed: '1.not*base64',
-        linkOnly: `1.${toBase64(Uint8Array.from({ length: 16 }, (_, i) => i)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`,
       },
     };
   };

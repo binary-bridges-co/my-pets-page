@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checkCard } from '../../src/card';
 import { STRINGS } from '../../src/lang';
-import { showCopy, showPublished } from '../../src/render';
+import { showPublished } from '../../src/render';
 import { fakeDocument, type FakeElement, FakeText } from '../support/dom';
 import { card } from '../support/records';
 
@@ -14,7 +14,7 @@ const MESSAGE = "She's shy, please don't chase her. Call us, there's a reward.";
 
 function render(message: string | undefined, lang: 'en' | 'es' = 'en'): FakeElement {
   const main = fakeDocument();
-  const view = checkCard(card({ published: PUBLISHED, lost: true, message }), false);
+  const view = checkCard(card({ published: PUBLISHED, lost: true, message }));
   showPublished(main as unknown as HTMLElement, view, Date.parse(PUBLISHED), NOW, STRINGS[lang]);
   return main;
 }
@@ -55,12 +55,4 @@ test('no message, no block; the rest of the lost band is unchanged', () => {
   const main = render(undefined);
   assert.equal(said(main), undefined);
   assert.equal(main.byClass('lost-description')[0]?.textContent, 'Red collar');
-});
-
-test('the tag\'s copy never shows a lost band or its message', () => {
-  const main = fakeDocument();
-  const view = checkCard(card({ published: PUBLISHED, message: MESSAGE }), false);
-  showCopy(main as unknown as HTMLElement, view, Date.parse(PUBLISHED), NOW, STRINGS.en);
-  assert.equal(main.byClass('lost-band').length, 0);
-  assert.ok(!main.textContent.includes(MESSAGE));
 });

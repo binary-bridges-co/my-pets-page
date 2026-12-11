@@ -1,4 +1,4 @@
-// RFC 8785 for the JSON the chip card can hold: strings, integers, booleans, arrays and objects.
+// RFC 8785 for the JSON a card or an operation can hold: strings, integers, booleans, arrays and objects.
 // ECMAScript's JSON.stringify is JCS for strings and numbers; members sort by UTF-16 code units.
 
 export function jcs(value: unknown): string {
