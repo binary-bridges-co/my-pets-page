@@ -55,20 +55,20 @@ kind('card', 32, (c) => {
   return typeof read === 'string' ? read : 'valid';
 });
 
-// The link on each chip (§15.2 r4): the bare link, which the page reads as the case's id.
-kind(
-  'layout',
-  4,
-  (c) => {
-    if (c.expect !== 'valid') return c.error as string;
+// The link on each chip (§15.2 r4): the bare link, which the page reads as the case's id. The invalid
+// layout (a link too long for its chip, card.tooBig) is for writers.
+const layouts = cases.filter((c) => c.kind === 'layout' && c.expect === 'valid');
+test('public-card.json has at least 3 valid layout cases', () => assert.ok(layouts.length >= 3, `${layouts.length}`));
+for (const c of layouts) {
+  test(`layout: ${c.name}`, () => {
     const url = new URL(c.url as string);
     assert.equal(url.hash, '', 'a tag link has no fragment');
     assert.equal(url.host, c.domain);
-    return pathLinkId(url.pathname) === c.id ? 'valid' : 'not the id';
-  },
-);
+    assert.equal(pathLinkId(url.pathname), c.id);
+  });
+}
 
-// §15.8 r2's reader cases (public-card.json version 3, §15.3 r3): the records of one lookup, as CloudKit fields
+// §15.8's reader cases (public-card.json version 4, §15 r4; the card of §15.3 r3): the records of one lookup, as CloudKit fields
 // with `valueHex` for Bytes, and what the page shows.
 interface VectorField {
   type: string;

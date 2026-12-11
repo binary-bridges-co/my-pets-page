@@ -167,16 +167,15 @@ export function lookupAnswer(names: readonly string[], records: readonly ReaderR
 
 /** The fragment a tag written before §15 r4 carries: `1.` + base64url(card ‖ salt ‖ key ‖ sig), the card
  * signed under the old chip tag. The page never reads it; tests put it on links to prove that. */
-export async function oldFragment(key: TagKey, chipCard: Record<string, unknown>, o: { signer?: TagKey; tag?: string; sent?: Uint8Array } = {}): Promise<string> {
+export async function oldFragment(key: TagKey, chipCard: Record<string, unknown>): Promise<string> {
   const bytes = utf8(jcs(chipCard));
-  const sig = await sign(o.signer ?? key, o.tag ?? CHIP_TAG, bytes);
-  const sent = o.sent ?? bytes;
+  const sig = await sign(key, CHIP_TAG, bytes);
   const salt = Uint8Array.from({ length: 16 }, (_, i) => i);
-  const p = new Uint8Array(sent.length + 16 + 32 + 64);
-  p.set(sent);
-  p.set(salt, sent.length);
-  p.set(key.pub, sent.length + 16);
-  p.set(sig, sent.length + 48);
+  const p = new Uint8Array(bytes.length + 16 + 32 + 64);
+  p.set(bytes);
+  p.set(salt, bytes.length);
+  p.set(key.pub, bytes.length + 16);
+  p.set(sig, bytes.length + 48);
   return `1.${toBase64Url(p)}`;
 }
 

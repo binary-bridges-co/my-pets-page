@@ -28,6 +28,10 @@ async function start(): Promise<void> {
     showNotice(main, 'not-a-tag', s.notATag, s);
     return;
   }
+  // While the lookup runs, A's "can't show" text is hidden (page.css) so it never reads as a failure;
+  // it stays for a visitor whose script never runs. Every state's swap clears both marks.
+  document.body.dataset.state = 'loading';
+  main.setAttribute('aria-busy', 'true');
   const found = await lookup(recordNames(id), CONFIG);
   if (!found.ok) {
     document.body.dataset.lookup = 'failed';

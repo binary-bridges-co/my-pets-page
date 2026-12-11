@@ -83,7 +83,7 @@ Then: any accepted `deactivate` → **deactivated**; else the greatest `publishe
 
 | # | State | When | What the visitor sees |
 |---|---|---|---|
-| A | Static | No JavaScript, or the lookup still running | H's text, in English and Spanish: "We can't show this card right now. Call the number engraved on the tag." (§15 r4: the chip holds the link only, so A never sends the visitor back to the tag) |
+| A | Static | No JavaScript (or a script that never runs) | H's text, in English and Spanish: "We can't show this card right now. Call the number engraved on the tag." (§15 r4: the chip holds the link only, so A never sends the visitor back to the tag). While the lookup runs the script marks the page `loading` and `aria-busy`, and A's text is hidden, so a normal load never reads as a failure |
 | B | Published | The reader selected a card without `lost` | "Hi, I'm Luna", the breed line, the photo (from the record's bytes as a `blob:` URL), Call / Message, Important rows, My vet, footer "Published by my family · updated 2 min ago." |
 | C | Published and lost | The selected card has `lost` | B plus the lost band, the Last seen row and Send where I am. A `v` 2 card's `lost.message` (§15.3 r3) is quoted in the band under "My family says:", as plain text |
 | D | Deactivated | An accepted `deactivate` | "This tag is no longer active." |

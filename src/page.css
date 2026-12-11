@@ -102,6 +102,12 @@ h1[tabindex="-1"]:focus {
   line-height: 1.35;
 }
 
+/* The lookup is running: A's "can't show" text is for a visitor whose script never runs. */
+[data-state="loading"] .notice h1,
+[data-state="loading"] .notice .also {
+  visibility: hidden;
+}
+
 h2 {
   font-size: 0.8125rem;
   font-weight: 700;

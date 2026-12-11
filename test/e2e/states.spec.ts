@@ -1,5 +1,5 @@
 // Every state of docs/DESIGN.md §5 from the recorded CloudKit answers, in Chromium, Firefox and WebKit.
-import { expect, fakeNetwork, mainText, NOW, open, state, test } from './support';
+import { expect, fakeNetwork, mainText, NOW, open, scenarios, state, test } from './support';
 
 test('B: a published card, with its photo from the record\'s bytes', async ({ page }) => {
   await open(page, 'published');
@@ -140,4 +140,21 @@ test('Spanish: the family\'s message', async ({ browser, baseURL }) => {
   await expect(page.locator('.lost-message figcaption')).toHaveText('Mi familia dice:');
   await expect(page.locator('.lost-message blockquote')).toHaveText("«She's shy, please don't chase her. Call us, there's a reward.»");
   await context.close();
+});
+
+test('while the lookup runs, A\'s "can\'t show" text is hidden and the page is busy; then the card shows', async ({ page, context }) => {
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((r) => (release = r));
+  // Holds the lookup until the loading state has been checked, then lets the fake CloudKit answer.
+  await context.route('https://api.apple-cloudkit.com/**', async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await page.goto(`/p/${scenarios.published.id}`);
+  await page.waitForFunction(() => document.body.dataset.state === 'loading');
+  await expect(page.locator('main h1')).toBeHidden();
+  await expect(page.locator('main')).toHaveAttribute('aria-busy', 'true');
+  release();
+  await page.waitForFunction(() => document.body.dataset.state === 'published');
+  await expect(page.locator('main')).not.toHaveAttribute('aria-busy');
 });

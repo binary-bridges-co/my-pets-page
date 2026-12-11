@@ -3,7 +3,7 @@
 // written before Spec §15 r4, which the page must ignore. Written to test/fixtures/scenarios.json by scripts/gen-fixtures.mjs; a unit test checks
 // the committed file is what this code makes. Synthetic only.
 import { recordNames } from '../../src/reader';
-import { card, chipCard, lookupAnswer, oldFragment, operation, PHOTO, record, sha256Hex, tagKey, toBase64 } from './records';
+import { card, chipCard, lookupAnswer, oldFragment, operation, PHOTO, record, sha256Hex, tagKey, toBase64, toBase64Url } from './records';
 
 /** The clock the browser tests fix (Playwright's page.clock). */
 export const NOW = '2026-11-04T23:15:00.000Z';
@@ -33,7 +33,7 @@ export async function scenarios(): Promise<{ now: string; photoBase64: string; s
       fragments: {
         // An r3 tag's full fragment, signed by this link's own key: before r4 it showed "Tag Dog".
         old: await oldFragment(key, chipCard('Tag Dog')),
-        oldLinkOnly: `1.${toBase64(Uint8Array.from({ length: 16 }, (_, i) => i)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`,
+        oldLinkOnly: `1.${toBase64Url(Uint8Array.from({ length: 16 }, (_, i) => i))}`,
         malformed: '1.not*base64',
       },
     };
