@@ -106,11 +106,3 @@ export function seen(at: LocalTime, nowMs: number, s: Strings): string {
   const day = sameDay(at.day, today) ? s['day.today'] : sameDay(at.day, yesterday) ? s['day.yesterday'] : date(at.day, today, s);
   return fill(s.when, { day, time: time(at.h, at.mi, s) });
 }
-
-/** The day a `recorded` UTC instant falls on in the visitor's own time zone ("written 2 Oct"). */
-export function writtenOn(recordedMs: number, nowMs: number, s: Strings): string {
-  const at = new Date(recordedMs);
-  const now = new Date(nowMs);
-  const day = { y: at.getFullYear(), m: at.getMonth() + 1, d: at.getDate() };
-  return date(day, { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() }, s);
-}

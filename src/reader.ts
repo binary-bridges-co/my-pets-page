@@ -3,7 +3,7 @@
 // CloudKit's wire form (cloudkit.ts turns that into ReaderRecord).
 import { type Card, checkCard, checkOperation, type Operation, readSigned } from './card';
 import { hex, keyPassesRules, verifyStrict } from './ed25519';
-import { linkIdOf, signedMessage } from './fragment';
+import { linkIdOf, signedMessage } from './link';
 import { checkJpeg, MAX_PHOTO_BYTES } from './jpeg';
 
 export interface FieldValue {
@@ -116,7 +116,7 @@ async function accept(id: string, names: readonly string[], r: ReaderRecord, now
     if (op.id !== id) ignore('card.invalid');
     accepted = { kind: 'op', name: r.name, published: op.published, op };
   } else {
-    const card = readSigned(body, (parsed) => checkCard(parsed, false));
+    const card = readSigned(body, (parsed) => checkCard(parsed));
     if (typeof card === 'string') ignore(card);
     // Step 3.
     accepted = { kind: 'card', name: r.name, published: card.published, card, bytes: body, ...(await checkPhoto(card, photo)) };

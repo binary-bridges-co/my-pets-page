@@ -1,8 +1,8 @@
 // Every state of DESIGN §5, built with createElement and textContent only: no innerHTML, so the page
-// works under `require-trusted-types-for 'script'` and no card or fragment text can become markup. The
+// works under `require-trusted-types-for 'script'` and no card text can become markup. The
 // only links are the page's own tel: and sms: for numbers that pass dialable().
 import type { Strings } from './lang';
-import { ago, dialable, fill, groupDigits, type LocalTime, seen, since, writtenOn } from './text';
+import { ago, dialable, fill, groupDigits, type LocalTime, seen, since } from './text';
 
 export interface Contact {
   name: string;
@@ -25,7 +25,7 @@ export interface Lost {
   lastSeenAt?: LocalTime;
 }
 
-/** What the page shows of a card: a published one (§15.3) or a chip's copy (§15.5, no photo, no lost). */
+/** What the page shows of a card: the published one (§15.3). */
 export interface CardView {
   name: string;
   species: string;
@@ -78,25 +78,17 @@ function footer(lines: readonly string[], s: Strings): HTMLElement {
 function swap(main: HTMLElement, className: string, state: string, parts: readonly HTMLElement[], title: string): void {
   main.className = className;
   main.replaceChildren(...parts);
+  main.removeAttribute('aria-busy');
   document.body.dataset.state = state;
   document.title = title;
 }
 
-/** A one-line state: A (bare), D, G or H. The heading takes focus only when [announce] (the page changed). */
+/** A one-line state: E (not published), D, G or H. The heading takes focus only when [announce] (the page changed). */
 export function showNotice(main: HTMLElement, state: string, message: string, s: Strings, announce = false): void {
   const h1 = el('h1', undefined, message);
   h1.tabIndex = -1;
-  swap(main, 'page notice', state, [el('p', 'chip', state === 'bare' ? s.chip : s['title.page']), h1, footer([], s)], s['title.page']);
+  swap(main, 'page notice', state, [el('p', 'chip', s['title.page']), h1, footer([], s)], s['title.page']);
   if (announce) h1.focus();
-}
-
-/** State F: the refusal above A's text, and nothing from the fragment. */
-export function showRefusal(main: HTMLElement, s: Strings): void {
-  showNotice(main, 'bare', s.bare, s);
-  const note = el('p', 'refused', s.refused);
-  note.setAttribute('role', 'alert');
-  main.querySelector('.chip')?.after(note);
-  document.body.dataset.state = 'refused';
 }
 
 function hero(card: CardView, s: Strings, photo: PhotoView | undefined): { header: HTMLElement; h1: HTMLElement } {
@@ -233,13 +225,5 @@ export function showPublished(main: HTMLElement, card: CardView, publishedMs: nu
   const lines = [fill(s['footer.published'], { ago: ago(publishedMs, nowMs, s) }), s['footer.address']];
   const { parts, h1 } = body(card, nowMs, s, photo, lines);
   swap(main, 'page', card.lost ? 'lost' : 'published', parts, fill(s['title.card'], { name: card.name }));
-  h1.focus();
-}
-
-/** State E: the tag's copy, never called "published", with no lost band (Spec §15.5). */
-export function showCopy(main: HTMLElement, card: CardView, recordedMs: number, nowMs: number, s: Strings): void {
-  const lines = [fill(s['footer.copy'], { date: writtenOn(recordedMs, nowMs, s) }), s['footer.address']];
-  const { parts, h1 } = body({ ...card, lost: undefined }, nowMs, s, undefined, lines);
-  swap(main, 'page', 'copy', parts, fill(s['title.card'], { name: card.name }));
   h1.focus();
 }

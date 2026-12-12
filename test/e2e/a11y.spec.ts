@@ -9,8 +9,7 @@ const STATES: [string, string | undefined][] = [
   ['lostMessage', undefined],
   ['deactivated', undefined],
   ['notFound', undefined],
-  ['notFound', 'verified'],
-  ['notFound', 'forged'],
+  ['notFound', 'old'],
   ['throttled', undefined],
   ['not-a-tag-link', undefined],
 ];

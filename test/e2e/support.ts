@@ -103,9 +103,9 @@ export async function open(page: Page, name: ScenarioName | string, fragment?: s
   await settled(page);
 }
 
-/** Waits until the script has decided: a state other than the static one, or a lookup outcome. */
+/** Waits until the script has decided: a state other than the static or loading one, or a lookup outcome. */
 export async function settled(page: Page): Promise<void> {
-  await page.waitForFunction(() => document.body.dataset.lookup !== undefined || document.body.dataset.state !== 'bare' || !document.querySelector('script'));
+  await page.waitForFunction(() => document.body.dataset.lookup !== undefined || !['static', 'loading'].includes(document.body.dataset.state ?? '') || !document.querySelector('script'));
 }
 
 export const mainText = async (page: Page): Promise<string> => (await page.textContent('main')) ?? '';

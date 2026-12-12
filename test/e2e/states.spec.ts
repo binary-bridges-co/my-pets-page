@@ -1,5 +1,5 @@
 // Every state of docs/DESIGN.md §5 from the recorded CloudKit answers, in Chromium, Firefox and WebKit.
-import { expect, fakeNetwork, mainText, NOW, open, state, test } from './support';
+import { expect, fakeNetwork, mainText, NOW, open, scenarios, state, test } from './support';
 
 test('B: a published card, with its photo from the record\'s bytes', async ({ page }) => {
   await open(page, 'published');
@@ -44,76 +44,51 @@ test('C: a lost card with the family\'s message (§15.3 r3) quotes it in the ban
   expect(await mainText(page)).toContain("I got lost and they're looking for me");
 });
 
-test('D: deactivated under a successor name wins over a newer card, and ignores the fragment', async ({ page }) => {
-  await open(page, 'deactivated', 'verified');
+test('D: deactivated under a successor name wins over a newer card, and ignores an old fragment', async ({ page }) => {
+  await open(page, 'deactivated', 'old');
   expect(await state(page)).toBe('deactivated');
   expect(await mainText(page)).toContain('This tag is no longer active.');
   expect(await page.content()).not.toContain('Tag Dog');
 });
 
-test('A: not published, unpublished and forged-only records all show the bare text', async ({ page }) => {
+test('not published: no record, an unpublish or forged-only records say the card isn\'t published (§15.8 r4)', async ({ page }) => {
   for (const name of ['notFound', 'unpublished', 'forgedOnly'] as const) {
     await open(page, name);
-    expect(await state(page), name).toBe('bare');
-    expect(await mainText(page)).toContain("This tag's details are on its NFC chip.");
+    expect(await state(page), name).toBe('not-published');
+    expect(await mainText(page), name).toContain("This pet's card isn't published.");
     expect(await page.content()).not.toContain('Forged Dog');
   }
 });
 
-test('A: an unpublished link ignores the fragment (§15.8 r2: only "not published" falls back)', async ({ page }) => {
-  await open(page, 'unpublished', 'verified');
-  expect(await state(page)).toBe('bare');
-  expect(await page.content()).not.toContain('Tag Dog');
-});
-
-test('E: a fragment that verifies shows the tag\'s copy, never as published', async ({ page }) => {
-  await open(page, 'notFound', 'verified');
-  expect(await state(page)).toBe('copy');
-  const text = await mainText(page);
-  expect(text).toContain("Hi, I'm Tag Dog");
-  expect(text).toContain('Details on the tag · written 2 Oct.');
-  expect(text).toContain("My Pets hasn't checked who wrote them.");
-  expect(text).not.toContain('Published by');
-  expect(text).not.toContain('I got lost');
-});
-
-test('E also when CloudKit can\'t be reached; H without a fragment', async ({ page }) => {
-  for (const name of ['throttled', 'malformed'] as const) {
-    await open(page, name, 'verified');
-    expect(await state(page), name).toBe('copy');
-    await open(page, name);
-    expect(await state(page), name).toBe('unavailable');
-    expect(await mainText(page)).toContain("We can't show this card right now. Call the number engraved on the tag.");
+test('an old tag\'s fragment is never read: not published stays not published, with nothing from it', async ({ page }) => {
+  for (const fragment of ['old', 'oldLinkOnly', 'malformed']) {
+    for (const name of ['notFound', 'unpublished'] as const) {
+      await open(page, name, fragment);
+      expect(await state(page), `${name} #${fragment}`).toBe('not-published');
+      expect(await mainText(page)).toContain("This pet's card isn't published.");
+      expect(await page.content()).not.toContain('Tag Dog');
+      await expect(page.locator('body')).not.toHaveAttribute('data-fragment');
+    }
   }
 });
 
-test('F: a forged, borrowed or altered fragment is refused with nothing from it shown', async ({ page }) => {
-  const codes: Record<string, string> = {
-    otherLink: 'key.mismatch',
-    forged: 'sig.invalid',
-    altered: 'sig.invalid',
-    wrongTag: 'sig.invalid',
-    withLost: 'card.invalid',
-    malformed: 'fragment.malformed',
-  };
-  for (const [fragment, code] of Object.entries(codes)) {
-    await open(page, 'notFound', fragment);
-    expect(await state(page), fragment).toBe('refused');
-    await expect(page.locator('body')).toHaveAttribute('data-fragment', `refused ${code}`);
-    const text = await mainText(page);
-    expect(text).toContain("These details don't match this tag's link");
-    expect(text).toContain("This tag's details are on its NFC chip.");
-    expect(text).not.toContain('Tag D');
-  }
-});
-
-test('a published card wins over the fragment; a link-only fragment keeps A', async ({ page }) => {
-  await open(page, 'published', 'verified');
+test('a published card shows the same with or without an old fragment', async ({ page }) => {
+  await open(page, 'published', 'old');
   expect(await state(page)).toBe('published');
-  expect(await mainText(page)).not.toContain('Tag Dog');
-  await open(page, 'notFound', 'linkOnly');
-  expect(await state(page)).toBe('bare');
-  await expect(page.locator('body')).toHaveAttribute('data-fragment', 'linkOnly');
+  const text = await mainText(page);
+  expect(text).toContain("Hi, I'm Test Dog");
+  expect(text).not.toContain('Tag Dog');
+});
+
+test('H: CloudKit can\'t be reached, with or without an old fragment', async ({ page }) => {
+  for (const name of ['throttled', 'malformed'] as const) {
+    for (const fragment of [undefined, 'old']) {
+      await open(page, name, fragment);
+      expect(await state(page), `${name} ${fragment ?? ''}`).toBe('unavailable');
+      expect(await mainText(page)).toContain("We can't show this card right now. Call the number engraved on the tag.");
+      expect(await page.content()).not.toContain('Tag Dog');
+    }
+  }
 });
 
 test('G: a path that isn\'t a link id', async ({ page }) => {
@@ -130,31 +105,29 @@ test('the newest signed state wins across names; a photo that fails is left out'
   await expect(page.locator('img')).toHaveCount(0);
 });
 
-test('hostile card and fragment text stays text; a phone that fails the check gets no link', async ({ page }) => {
+test('hostile card text stays text; a phone that fails the check gets no link', async ({ page }) => {
   const hostile = '<img src=x onerror=alert(1)>';
   await open(page, 'hostile');
   await expect(page.locator('h1')).toHaveText(`Hi, I'm ${hostile}`);
   await expect(page.locator('main img')).toHaveCount(0);
   await expect(page.locator('a[href^="tel:"]')).toHaveCount(2); // the alternate and the vet, not "1+2+3"
   expect(await mainText(page)).toContain('1+2+3');
-  await open(page, 'notFound', 'hostile');
-  await expect(page.locator('h1')).toHaveText(`Hi, I'm ${hostile}`);
-  await expect(page.locator('main img')).toHaveCount(0);
 });
 
-test('Spanish for a Spanish browser', async ({ browser }) => {
+test('Spanish for a Spanish browser: a card, and a card that isn\'t published', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ locale: 'es-CO' });
+  await fakeNetwork(context, baseURL as string, []);
   const page = await context.newPage();
   await page.clock.setFixedTime(new Date(NOW));
-  // This context has no fake network: every CloudKit call fails, so the fragment shows (E).
-  await context.route('**/*', (r) => (new URL(r.request().url()).hostname === '127.0.0.1' ? r.continue() : r.abort()));
-  await open(page, 'notFound', 'verified');
+  await open(page, 'published');
   expect(await page.getAttribute('html', 'lang')).toBe('es');
   const text = await mainText(page);
-  expect(text).toContain('Hola, soy Tag Dog');
-  expect(text).toContain('Datos de la placa · escritos el 2 de octubre');
+  expect(text).toContain('Hola, soy Test Dog');
   expect(text).toContain('Llama a mi familia');
   expect(text).toContain('My Pets no sabe cuándo se escanea la placa.');
+  await open(page, 'notFound', 'old');
+  expect(await state(page)).toBe('not-published');
+  expect(await mainText(page)).toContain('La ficha de esta mascota no está publicada.');
   await context.close();
 });
 
@@ -167,4 +140,21 @@ test('Spanish: the family\'s message', async ({ browser, baseURL }) => {
   await expect(page.locator('.lost-message figcaption')).toHaveText('Mi familia dice:');
   await expect(page.locator('.lost-message blockquote')).toHaveText("«She's shy, please don't chase her. Call us, there's a reward.»");
   await context.close();
+});
+
+test('while the lookup runs, A\'s "can\'t show" text is hidden and the page is busy; then the card shows', async ({ page, context }) => {
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((r) => (release = r));
+  // Holds the lookup until the loading state has been checked, then lets the fake CloudKit answer.
+  await context.route('https://api.apple-cloudkit.com/**', async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await page.goto(`/p/${scenarios.published.id}`);
+  await page.waitForFunction(() => document.body.dataset.state === 'loading');
+  await expect(page.locator('main h1')).toBeHidden();
+  await expect(page.locator('main')).toHaveAttribute('aria-busy', 'true');
+  release();
+  await page.waitForFunction(() => document.body.dataset.state === 'published');
+  await expect(page.locator('main')).not.toHaveAttribute('aria-busy');
 });

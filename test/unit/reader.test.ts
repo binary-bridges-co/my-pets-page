@@ -4,8 +4,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checkJpeg } from '../../src/jpeg';
 import { type Outcome, readRecords, recordNames } from '../../src/reader';
-import { readChipCard } from '../../src/fragment';
-import { jcs } from '../../src/jcs';
 import { CHIP_TAG, card, jpeg, operation, PHOTO, record, sha256Hex, tagKey, utf8 } from '../support/records';
 
 const NOW = Date.parse('2026-11-04T23:15:00.000Z');
@@ -198,11 +196,4 @@ test('lost.message is text 200: 1 to 200 code points, NFC, no control, bidi or l
   const notText = { ...card({ published: T(5), message: MESSAGE }) };
   notText.lost = { ...(notText.lost as Record<string, unknown>), message: 42 };
   assert.deepEqual(rejected(await read(await record(owner, n0, notText))), [`${n0} card.invalid`]);
-});
-
-test('a chip card is never v 2: with or without a message it is card.invalid', async () => {
-  const chip = { v: 1, published: T(5), name: 'Tag Dog', species: 'dog' };
-  assert.notEqual(typeof readChipCard(utf8(jcs(chip))), 'string');
-  assert.equal(readChipCard(utf8(jcs({ ...chip, v: 2 }))), 'card.invalid');
-  assert.equal(readChipCard(utf8(jcs({ ...chip, v: 2, lost: { since: '2026-11-04T06:10:00-05:00', message: MESSAGE } }))), 'card.invalid');
 });

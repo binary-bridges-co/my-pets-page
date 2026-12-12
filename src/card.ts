@@ -1,6 +1,6 @@
 // The card (Spec §15.3 r3) and the operation (§15.4): members, kinds and limits, the text rule with its
 // bidi controls and line separators. A card is `v` 1, or `v` 2 exactly when it has `lost.message`
-// (r3). A chip card (§15.5) never has `lost` or `photo`, so it is always `v` 1.
+// (r3). Revision 4 removes the chip card: a record's card is the only card.
 import type { CardView, Contact, Medication } from './render';
 import { localTime } from './text';
 import { parseCanonical } from './jcs';
@@ -22,11 +22,6 @@ export interface Operation {
   id: string;
   published: string;
 }
-
-/** The chip card is the same object without `lost` and `photo`. */
-export type ChipCard = Card;
-export type ChipContact = Contact;
-export type ChipMedication = Medication;
 
 export class CardRefusal extends Error {}
 
@@ -186,13 +181,12 @@ function version(obj: Obj, known: readonly number[]): void {
   if (!known.includes(obj.v as number)) invalid();
 }
 
-/** Checks a parsed card; throws CardRefusal with the §15.10 code. [chip] refuses `lost` and `photo`. */
-export function checkCard(card: unknown, chip: boolean): Card {
+/** Checks a parsed card; throws CardRefusal with the §15.10 code. */
+export function checkCard(card: unknown): Card {
   if (!isObj(card)) invalid();
   version(card, [1, 2]);
   members(card, ['v', 'published', 'name', 'species', 'breed', 'phone', 'alternate', 'health', 'vet', 'microchip', 'photo', 'lost']);
   if (!isRecorded(card.published)) invalid();
-  if (chip && (card.photo !== undefined || card.lost !== undefined)) invalid();
   const out: Card = {
     published: card.published,
     name: text(card, 'name', 40, true) as string,
@@ -221,11 +215,6 @@ export function checkCard(card: unknown, chip: boolean): Card {
   // §15.3 r3: `v` 2 exactly when the card has `lost.message`.
   if ((card.v === 2) !== (out.lost?.message !== undefined)) invalid();
   return out;
-}
-
-/** The chip card of §15.5. */
-export function checkChipCard(card: unknown): Card {
-  return checkCard(card, true);
 }
 
 /** §15.4: exactly `{v: 1, op, id, published}`, `op` unpublish or deactivate, `id` an upper-case link id. */
