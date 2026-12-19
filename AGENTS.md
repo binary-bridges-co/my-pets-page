@@ -21,7 +21,7 @@ This repository is part of the Binary Bridges workspace, controlled from `../bb-
 | 2. Shaping | A wayfinder map, research or grilling only when the task needs it; most tasks need none |
 | 3. Worktree | `.claude/worktrees/<slug>` on `<type>/<slug>`, from freshly fetched `origin/main`. Never the base checkout |
 | 4. Spec and tickets | The spec (`/to-spec`) and its tickets (`/to-tickets`) as GitHub issues, before any code. A small change is one issue. No plan file |
-| 5. Implement | Tests first (`/implement`, `tdd`) |
+| 5. Implement | Tests first. A spec is built by `deliver`, started from `../bb-context`, with the facts in `docs/agents/delivery.json`; by hand, `/implement` with `tdd` |
 | 6. Validate | `npm run build`, then `npm run preview`: open the built page and use it against the fixtures, in both themes and at the narrowest width |
 | 7. Iterate | Until it works, with an automated test for every behaviour and every fix. `npm run build`, `npm test`, `npm run check:budget`, `npm run check:spec` and `npm run test:e2e` green |
 | 8. Review | `/code-review` against `origin/main`, then the architecture of what was built |
