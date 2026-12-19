@@ -1,0 +1,11 @@
+{
+  "repository": "binary-bridges-co/my-pets-page",
+  "platform": "web",
+  "base": "main",
+  "check": "npm run build && npm test && npm run check:budget && npm run check:spec && npm run test:e2e",
+  "check_cloud": "npm run build && npm test && npm run check:budget && npm run check:spec && npx playwright test --project=chromium",
+  "run": "npm run build, then npm run preview serves dist/ on http://127.0.0.1:4173 with the host's headers and redirects; stop it by ending that process",
+  "rules": ["AGENTS.md", "README.md", "docs/DESIGN.md"],
+  "agents_at_once": null,
+  "public_tracker": true
+}
