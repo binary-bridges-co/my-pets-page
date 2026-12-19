@@ -226,3 +226,11 @@ When §15 changes: copy the new file, update `SPEC_SOURCE` (commit and SHA-256),
 - **Budget** (`npm run check:budget`): §7, plus a CSP with Trusted Types in the built output.
 
 Not automated: Lighthouse's timings (the plan's LCP, CLS, INP and TBT targets). The page is one 0.7 KB HTML file, 1.6 KB of CSS and 13 KB of JS gzipped, with no font or third-party request; a Lighthouse run on the CloudFront address is part of the go-live checks.
+
+## 14. Delivery
+
+Decided on 2026-12-19: a spec here is built by the workspace's delivery script (`deliver`, started from `bb-context`), with the facts in `docs/agents/delivery.json`. Building by hand stays possible.
+
+- Its check is the five commands of step 7 in `AGENTS.md`, chained.
+- A cloud session has Chromium only, so there the browser tests run on Chromium. Firefox, WebKit and the host checks of §13 run in CI on the pull request, which stays the bar for a merge.
+- The script merges a ticket into the spec's own branch and opens one pull request to `main`. It never merges to `main`, so it never publishes the site.
