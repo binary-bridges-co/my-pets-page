@@ -143,10 +143,23 @@ test('the vet check states its condition: a signed QR code anyone with My Pets c
   assert.ok(PRESS.about.some((p) => p.includes('Export the vaccination card as a PDF with a signed QR code that anyone with My Pets can scan to check it.')));
 });
 
+// Every phrasing in which the copy states the trial's length. The launch price's 28-day window is none of them.
+const TRIAL_LENGTH = [/\bfree for (\d+) days/gi, /\bthe (\d+) days end/gi, /\b(\d+) free days/gi];
+const trialLengths = (s: string) => TRIAL_LENGTH.flatMap((phrasing) => [...s.matchAll(phrasing)].map((m) => Number(m[1])));
+
+test("the guard on the trial's length reads every phrasing of it, and not the 28-day window", () => {
+  assert.deepEqual(trialLengths('Free for 7 days, then one payment.'), [7]);
+  assert.deepEqual(trialLengths('What happens when the 7 days end?'), [7]);
+  assert.deepEqual(trialLengths('The one payment is then US$19.99, after the same 7 free days.'), [7]);
+  assert.deepEqual(trialLengths('US$9.99 in the first 28 days from release.'), []);
+  // Each phrasing is in the copy today, so no pattern guards nothing.
+  for (const phrasing of [/\bfree for 14 days/i, /\bthe 14 days end/i, /\b14 free days/i]) assert.ok(shown.some((s) => phrasing.test(s)), String(phrasing));
+});
+
 test('money: "Free for 14 days, then one payment", never the payment without the trial, and the owner\'s price only', () => {
   for (const s of shown) {
     assert.ok(!/(^|\. )one payment\. no subscription|one payment (and|with) no subscription|one payment, no subscription|no subscription, one payment/i.test(s), `the money line starts with the free 14 days: ${s}`);
-    for (const [, days] of s.matchAll(/\bfree for (\d+) days/gi)) assert.equal(days, String(realConfig.launchPrice.trialDays), `the trial's length in: ${s}`);
+    for (const days of trialLengths(s)) assert.equal(days, realConfig.launchPrice.trialDays, `the trial's length in: ${s}`);
     for (const amount of s.match(/US\$[\d.,-]+/g) ?? []) assert.ok(['US$9.99', 'US$19.99', 'US$20-50'].includes(amount.replace(/[.,]$/, '')), `${amount} in: ${s}`);
     assert.ok(!/% off|discount|save \d|only \d+ (days|hours) left|countdown|hurry/i.test(s), s);
   }
