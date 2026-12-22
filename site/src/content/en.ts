@@ -176,7 +176,7 @@ export const FAQ = {
     },
     {
       q: 'What happens when the 14 days end?',
-      a: 'Nothing is deleted. Without the payment you can still read and export all your records, and the emergency card and lost mode still work. Adding or changing pets and records, and dose alarms and reminders, need the payment.',
+      a: 'Nothing is deleted. Without the payment you can still read and export all your records, and the emergency card, lost mode, iCloud backup and what you already share keep working. Adding or changing pets and records, dose alarms and reminders, new shares and new collar tag links need the payment.',
     },
     {
       q: 'What happens after the launch price?',
