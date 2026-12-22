@@ -7,7 +7,7 @@ import type { LaunchConfig } from '../lib/launch';
 export const realConfig: LaunchConfig = {
   appStore: { state: 'coming-soon' },
   releaseDate: null,
-  launchPrice: { price: 'US$9.99', regular: 'US$19.99', endsOn: null },
+  launchPrice: { trialDays: 14, price: 'US$9.99', regular: 'US$19.99', endsOn: null },
   pressEmail: null,
   previewVideo: null,
   screenshots: [],
@@ -21,7 +21,7 @@ export const FIXTURE_ID = '6799990001';
 export const fixtureConfig: LaunchConfig = {
   appStore: { state: 'available', id: FIXTURE_ID, campaign: 'fixture' },
   releaseDate: '2027-02-01',
-  launchPrice: { price: 'US$9.99', regular: 'US$19.99', endsOn: '2099-12-31' },
+  launchPrice: { trialDays: 14, price: 'US$9.99', regular: 'US$19.99', endsOn: '2099-12-31' },
   pressEmail: 'press@binarybridges.co',
   previewVideo: { src: `/${FIXTURE_DIR}/preview.mp4`, poster: `/${FIXTURE_DIR}/poster.png`, width: 222, height: 480 },
   screenshots: [{ src: `/${FIXTURE_DIR}/screenshot.png`, alt: "A pet's record in My Pets (test image)", width: 1206, height: 2622 }],

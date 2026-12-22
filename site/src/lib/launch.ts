@@ -22,8 +22,11 @@ export interface LaunchConfig {
   appStore: AppStore;
   /** ISO date (YYYY-MM-DD) for the fact sheet; null until the launch date is set. */
   releaseDate: string | null;
-  /** endsOn: the last day (ISO date) of the launch price, included; null until launch day (owner, 21 Nov 2026, my-pets-ios issue 312: the first 28 days, so release day plus 27). */
-  launchPrice: { price: 'US$9.99'; regular: 'US$19.99'; endsOn: string | null };
+  /**
+   * trialDays: how long everything is free before the one payment; the copy in content/en.ts says the same number.
+   * endsOn: the last day (ISO date) of the launch price, included; null until launch day (owner, 21 Nov 2026, my-pets-ios issue 312: the first 28 days, so release day plus 27).
+   */
+  launchPrice: { trialDays: 14; price: 'US$9.99'; regular: 'US$19.99'; endsOn: string | null };
   /** null until the mailbox exists (owner decision 2). */
   pressEmail: string | null;
   previewVideo: Video | null;
@@ -54,7 +57,11 @@ export function validate(config: LaunchConfig): void {
     if (store.campaign !== undefined && !/^[A-Za-z0-9_-]{1,40}$/.test(store.campaign)) fail('campaign: letters, digits, - and _ only, at most 40');
   }
   if (config.releaseDate !== null && !isIsoDate(config.releaseDate)) fail(`releaseDate is not a date: ${config.releaseDate}`);
+  if (config.launchPrice.trialDays !== 14) fail('launchPrice.trialDays must be 14, the length the copy in content/en.ts states');
   if (config.launchPrice.endsOn !== null && !isIsoDate(config.launchPrice.endsOn)) fail(`launchPrice.endsOn is not a date: ${config.launchPrice.endsOn}`);
+  if (store.state === 'available' && config.launchPrice.endsOn === null) {
+    fail("launchPrice.endsOn is required once appStore is 'available': set the last day of the launch price, so a later build can't show it");
+  }
   if (config.pressEmail !== null && !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(config.pressEmail)) fail(`pressEmail is not an address: ${config.pressEmail}`);
   const video = config.previewVideo;
   if (video) {
@@ -108,13 +115,17 @@ export function sitePrivacyLine(config: LaunchConfig): string {
   return smartAppBanner(config) === '' ? nothing : `${nothing} On iPhone, Safari may show Apple's App Store banner.`;
 }
 
-/** The price as of the build. "until <endsOn>" includes that day; the regular price starts the day after. The dated sentence names both prices, so a page not rebuilt stays true. */
+/** The price as of the build. "until <endsOn>" includes that day; the regular price starts the day after. The dated sentence names both prices, so it stays true on a page not rebuilt; the amount does not. */
 export function priceLines(config: LaunchConfig, buildDate: Date): { amount: string; line: string } {
-  const { price, regular, endsOn } = config.launchPrice;
-  if (endsOn === null) return { amount: price, line: `${price} launch price for the first 28 days, then ${regular}.` };
+  const { trialDays, price, regular, endsOn } = config.launchPrice;
+  if (endsOn === null) {
+    return { amount: price, line: `Free for ${trialDays} days, then one payment: ${price} in the first 28 days from release, ${regular} after that. No subscription and no ads.` };
+  }
   const today = buildDate.toISOString().slice(0, 10);
-  if (today <= endsOn) return { amount: price, line: `${price} launch price until ${formatDate(endsOn)}, then ${regular}. One payment. No subscription.` };
-  return { amount: regular, line: `${regular}. One payment. No subscription.` };
+  if (today <= endsOn) {
+    return { amount: price, line: `Free for ${trialDays} days, then one payment: ${price} until ${formatDate(endsOn)}, ${regular} after that. No subscription and no ads.` };
+  }
+  return { amount: regular, line: `Free for ${trialDays} days, then one payment of ${regular}. No subscription and no ads.` };
 }
 
 /** The promo-code line: an address and a mailto: link only once one is set. */

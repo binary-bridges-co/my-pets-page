@@ -15,4 +15,4 @@ The source of the homepage's comparison line, "Pet health apps with subscription
 | E | 9.49, 19.00, 28.90, 47.90 (by family size) |
 
 - **Reading:** 8 of the 10 yearly tiers fall between US$19.00 and US$47.99. The two outside are a single-pet tier at US$9.49 and a breeder tier at US$99.99. Every app's entry or main yearly tier is US$19.00-24.99, and the larger tiers reach about US$48. "About US$20-50 a year" holds for the typical tiers, so the figure is kept.
-- **Re-check:** before each pricing or launch change, and at least once a year. If the typical tiers move out of the range, use the fallback wording from the plan: "Many pet apps charge every year. My Pets is one payment."
+- **Re-check:** before each pricing or launch change, and at least once a year. If the typical tiers move out of the range, use the fallback wording from the plan: "Many pet apps charge every year. My Pets is free for 14 days, then one payment."
