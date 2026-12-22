@@ -21,6 +21,7 @@ test('the real config starts coming soon, with nothing a visitor could follow to
   assert.deepEqual(realConfig.appStore, { state: 'coming-soon' });
   assert.equal(realConfig.releaseDate, null);
   assert.equal(realConfig.launchPrice.endsOn, null);
+  assert.equal(realConfig.launchPrice.trialDays, 14);
   assert.equal(realConfig.launchPrice.price, 'US$9.99');
   assert.equal(realConfig.launchPrice.regular, 'US$19.99');
   assert.equal(realConfig.pressEmail, null, 'the press mailbox does not exist yet (owner decision 2)');
@@ -56,7 +57,10 @@ test('validate accepts both configs and refuses bad ids, dates, emails and media
     [{ appStore: { state: 'available', id: '123', campaign: 'a b' } }, /campaign/],
     [{ releaseDate: '2026-13-01' }, /releaseDate/],
     [{ releaseDate: 'tomorrow' }, /releaseDate/],
-    [{ launchPrice: { price: 'US$9.99', regular: 'US$19.99', endsOn: '2027-02-30' } }, /endsOn/],
+    [{ launchPrice: { ...realConfig.launchPrice, endsOn: '2027-02-30' } }, /endsOn/],
+    // The copy says 14 days, so another length would make the page contradict itself.
+    [{ launchPrice: { ...realConfig.launchPrice, trialDays: 7 as 14 } }, /trialDays/],
+    [{ launchPrice: { ...realConfig.launchPrice, trialDays: undefined as unknown as 14 } }, /trialDays/],
     [{ pressEmail: 'press@' }, /pressEmail/],
     [{ pressEmail: 'press @binarybridges.co' }, /pressEmail/],
     [{ pressEmail: 'mailto:press@binarybridges.co' }, /pressEmail/],
@@ -103,16 +107,19 @@ test('sitePrivacyLine names the banner exactly when the page emits it (owner dec
   }
 });
 
-test('priceLines: the dated sentence names both prices; endsOn is the last launch-price day', () => {
+test('priceLines: free for 14 days, then one payment; both prices until endsOn, the last launch-price day', () => {
   const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
   const undated = withStore({ state: 'coming-soon' });
   assert.deepEqual(priceLines(undated, at('2026-11-19')), {
     amount: 'US$9.99',
-    line: 'US$9.99 launch price for the first 28 days, then US$19.99.',
+    line: 'Free for 14 days, then one payment: US$9.99 in the first 28 days from release, US$19.99 after that. No subscription and no ads.',
   });
   const dated: LaunchConfig = { ...undated, launchPrice: { ...undated.launchPrice, endsOn: '2027-03-01' } };
-  const before = { amount: 'US$9.99', line: 'US$9.99 launch price until March 1, 2027, then US$19.99. One payment. No subscription.' };
-  const after = { amount: 'US$19.99', line: 'US$19.99. One payment. No subscription.' };
+  const before = {
+    amount: 'US$9.99',
+    line: 'Free for 14 days, then one payment: US$9.99 until March 1, 2027, US$19.99 after that. No subscription and no ads.',
+  };
+  const after = { amount: 'US$19.99', line: 'Free for 14 days, then one payment of US$19.99. No subscription and no ads.' };
   // "until March 1" includes March 1: the regular price starts the day after.
   assert.deepEqual(priceLines(dated, at('2027-02-28')), before);
   assert.deepEqual(priceLines(dated, at('2027-03-01')), before);
