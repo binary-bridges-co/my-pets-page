@@ -115,15 +115,17 @@ export function sitePrivacyLine(config: LaunchConfig): string {
   return smartAppBanner(config) === '' ? nothing : `${nothing} On iPhone, Safari may show Apple's App Store banner.`;
 }
 
-/** The price as of the build. "until <endsOn>" includes that day; the regular price starts the day after. The dated sentence names both prices, so a page not rebuilt stays true. */
+/** The price as of the build. "until <endsOn>" includes that day; the regular price starts the day after. The dated sentence names both prices, so it stays true on a page not rebuilt; the amount does not. */
 export function priceLines(config: LaunchConfig, buildDate: Date): { amount: string; line: string } {
   const { trialDays, price, regular, endsOn } = config.launchPrice;
-  const trial = `Free for ${trialDays} days, then one payment`;
-  const never = 'No subscription and no ads.';
-  if (endsOn === null) return { amount: price, line: `${trial}: ${price} in the first 28 days from release, ${regular} after that. ${never}` };
+  if (endsOn === null) {
+    return { amount: price, line: `Free for ${trialDays} days, then one payment: ${price} in the first 28 days from release, ${regular} after that. No subscription and no ads.` };
+  }
   const today = buildDate.toISOString().slice(0, 10);
-  if (today <= endsOn) return { amount: price, line: `${trial}: ${price} until ${formatDate(endsOn)}, ${regular} after that. ${never}` };
-  return { amount: regular, line: `${trial} of ${regular}. ${never}` };
+  if (today <= endsOn) {
+    return { amount: price, line: `Free for ${trialDays} days, then one payment: ${price} until ${formatDate(endsOn)}, ${regular} after that. No subscription and no ads.` };
+  }
+  return { amount: regular, line: `Free for ${trialDays} days, then one payment of ${regular}. No subscription and no ads.` };
 }
 
 /** The promo-code line: an address and a mailto: link only once one is set. */
