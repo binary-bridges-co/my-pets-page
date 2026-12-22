@@ -69,7 +69,7 @@ test('no emoji and no typed arrow', () => {
 });
 
 test('the promise, with its one accent phrase', () => {
-  assert.equal(`${PROMISE.headline} ${PROMISE.tail}`, 'Every dose on time, every record yours. One payment. No subscription.');
+  assert.equal(`${PROMISE.headline} ${PROMISE.tail}`, 'Every dose on time, every record yours. Free for 14 days, then one payment. No subscription and no ads.');
   assert.ok(PROMISE.headline.includes(PROMISE.accent));
 });
 
@@ -79,7 +79,7 @@ test('the four proof points, verbatim and in order (#261, #266, owner 21 Nov 202
     [
       ASSISTANT_SHIPS ? DOSE_COPY.on.proof : DOSE_COPY.off.proof,
       'A record you own and anyone with My Pets can verify, on your iPhone and in your iCloud.',
-      'No account. One payment. No subscription.',
+      'No account. Free for 14 days, then one payment. No subscription.',
       'Lost mode shows a finder only what you choose.',
     ],
   );
@@ -143,9 +143,10 @@ test('the vet check states its condition: a signed QR code anyone with My Pets c
   assert.ok(PRESS.about.some((p) => p.includes('Export the vaccination card as a PDF with a signed QR code that anyone with My Pets can scan to check it.')));
 });
 
-test('money: "One payment. No subscription." and the owner\'s price only', () => {
+test('money: "Free for 14 days, then one payment", never the payment without the trial, and the owner\'s price only', () => {
   for (const s of shown) {
-    assert.ok(!/one payment, no subscription|no subscription, one payment/i.test(s), `the one money line is "One payment. No subscription.": ${s}`);
+    assert.ok(!/(^|\. )one payment\. no subscription|one payment (and|with) no subscription|one payment, no subscription|no subscription, one payment/i.test(s), `the money line starts with the free 14 days: ${s}`);
+    for (const [, days] of s.matchAll(/\bfree for (\d+) days/gi)) assert.equal(days, String(realConfig.launchPrice.trialDays), `the trial's length in: ${s}`);
     for (const amount of s.match(/US\$[\d.,-]+/g) ?? []) assert.ok(['US$9.99', 'US$19.99', 'US$20-50'].includes(amount.replace(/[.,]$/, '')), `${amount} in: ${s}`);
     assert.ok(!/% off|discount|save \d|only \d+ (days|hours) left|countdown|hurry/i.test(s), s);
   }
@@ -162,7 +163,7 @@ test('the fact sheet: App Store name, Lifestyle, iPhone, English and Spanish', (
 test('price: what one payment covers (#273) and a sourced comparison', () => {
   assert.equal(
     PRICE.coverage,
-    'One payment covers My Pets on iPhone, with all its updates. Android and the clinic app will be separate products, also without subscriptions.',
+    'Try everything first, and pay only if you keep it. One payment covers My Pets on iPhone for you and your family, through Family Sharing, with all its updates. Android and the clinic app will be separate products, also without subscriptions.',
   );
   assert.equal(PRICE.comparison.text, 'Pet health apps with subscriptions charge about US$20-50 a year.');
   assert.equal(PRICE.comparison.note, 'Typical yearly prices of pet health record apps on the US App Store, checked November 2026.');
@@ -213,6 +214,7 @@ test('FAQ: the questions of the plan; the vet question answers with the disclaim
       "Where is my pet's data?",
       'Do I need an account?',
       'What does the one payment cover?',
+      'What happens when the 14 days end?',
       'What happens after the launch price?',
       'How does my vet check a record?',
       'Do the alarms ring on silent?',
@@ -221,4 +223,20 @@ test('FAQ: the questions of the plan; the vet question answers with the disclaim
     ],
   );
   assert.equal(FAQ.items[0]?.a, 'DISCLAIMER');
+});
+
+test('FAQ: what the payment covers, what stays and what stops after the 14 days, and the price after launch', () => {
+  const answer = (q: string) => FAQ.items.find((i) => i.q === q)?.a;
+  assert.equal(
+    answer('What does the one payment cover?'),
+    'Everything in My Pets on iPhone, for good, with all its updates. It covers your family too, through Family Sharing. Android and the clinic app will be separate products, also without subscriptions.',
+  );
+  assert.equal(
+    answer('What happens when the 14 days end?'),
+    'Nothing is deleted. Without the payment you can still read and export all your records, and the emergency card and lost mode still work. Adding or changing pets and records, and dose alarms and reminders, need the payment.',
+  );
+  assert.equal(
+    answer('What happens after the launch price?'),
+    'The one payment is then US$19.99, after the same 14 free days. No subscription and no ads. Anyone who paid the launch price keeps My Pets and all its updates.',
+  );
 });

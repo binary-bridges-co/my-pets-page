@@ -47,13 +47,13 @@ export const SITE = {
 export const PROMISE = {
   headline: 'Every dose on time, every record yours.',
   accent: 'every record yours',
-  tail: 'One payment. No subscription.',
+  tail: 'Free for 14 days, then one payment. No subscription and no ads.',
 } as const;
 
 export const HOME = {
   title: 'My Pets: every dose on time, every record yours',
   description:
-    "My Pets keeps your dog's or cat's health record on your iPhone and in your iCloud, with dose alarms that ring even on silent. One payment. No subscription.",
+    "My Pets keeps your dog's or cat's health record on your iPhone and in your iCloud, with dose alarms that ring even on silent. Free for 14 days, then one payment. No subscription.",
   hero: {
     label: '00 / My Pets for iPhone',
     lead: 'A health record for dogs and cats, built for pets that take medication every day and for the people who give it.',
@@ -97,7 +97,7 @@ export const PROOF_POINTS = [
   },
   {
     kicker: 'Cost',
-    text: 'No account. One payment. No subscription.',
+    text: 'No account. Free for 14 days, then one payment. No subscription.',
   },
   {
     kicker: 'If they get lost',
@@ -107,7 +107,7 @@ export const PROOF_POINTS = [
 
 export const PRICE = {
   coverage:
-    'One payment covers My Pets on iPhone, with all its updates. Android and the clinic app will be separate products, also without subscriptions.',
+    'Try everything first, and pay only if you keep it. One payment covers My Pets on iPhone for you and your family, through Family Sharing, with all its updates. Android and the clinic app will be separate products, also without subscriptions.',
   comparison: {
     text: 'Pet health apps with subscriptions charge about US$20-50 a year.',
     mark: '1',
@@ -172,11 +172,15 @@ export const FAQ = {
     { q: 'Do I need an account?', a: 'No. There is no account to create: My Pets uses the iCloud you already have.' },
     {
       q: 'What does the one payment cover?',
-      a: 'My Pets on iPhone, with all its updates. Android and the clinic app will be separate products, also without subscriptions.',
+      a: 'Everything in My Pets on iPhone, for good, with all its updates. It covers your family too, through Family Sharing. Android and the clinic app will be separate products, also without subscriptions.',
+    },
+    {
+      q: 'What happens when the 14 days end?',
+      a: 'Nothing is deleted. Without the payment you can still read and export all your records, and the emergency card and lost mode still work. Adding or changing pets and records, and dose alarms and reminders, need the payment.',
     },
     {
       q: 'What happens after the launch price?',
-      a: 'My Pets then costs US$19.99. One payment. No subscription. Anyone who bought at the launch price keeps the app and all its updates.',
+      a: 'The one payment is then US$19.99, after the same 14 free days. No subscription and no ads. Anyone who paid the launch price keeps My Pets and all its updates.',
     },
     {
       q: 'How does my vet check a record?',
@@ -196,7 +200,7 @@ export const FAQ = {
 
 export const PRESS = {
   title: 'Press kit: My Pets',
-  description: 'Facts, images and contact for writing about My Pets, the pet health record app for iPhone with one payment and no subscription.',
+  description: 'Facts, images and contact for writing about My Pets, the pet health record app for iPhone: free for 14 days, then one payment. No subscription.',
   label: '00 / Press kit',
   heading: 'My Pets, for the press.',
   lead: 'Everything you need to write about My Pets without emailing first.',
@@ -226,7 +230,8 @@ export const PRESS = {
     'Entries in the record are never changed or deleted, only corrected, so the history stays complete. Export the vaccination card as a PDF with a signed QR code that anyone with My Pets can scan to check it.',
     'Give a family member, sitter or vet a read-only copy that stays up to date. They can see the record, never change it.',
     'The emergency card keeps what a vet or a finder needs to know. If your pet goes missing, lost mode publishes only what you choose, and a collar tag with an NFC chip or a printed QR code leads the finder to it. A trip checklist collects the vaccines and documents a trip needs.',
-    'No account, and no Binary Bridges server holds your records: they live on your iPhone and in your private iCloud. One payment. No subscription. No limits on pets or records.',
+    'No account, and no Binary Bridges server holds your records: they live on your iPhone and in your private iCloud.',
+    'My Pets is free to download, and everything is free for 14 days. Then one payment unlocks it for good, with no limits on pets or records, and covers your family through Family Sharing. No subscription and no ads.',
   ],
   facts: {
     name: ['Name', 'My Pets'],

@@ -59,6 +59,17 @@ test('price: the amount and line as of the build, what one payment covers, and t
   await expect(page.locator('#price-source')).toContainText(PRICE.comparison.note);
 });
 
+test('money: both pages say free for 14 days before the one payment, no subscription and no ads, in text and metadata', async ({ page }) => {
+  for (const path of ['/', '/press']) {
+    await page.goto(path);
+    const main = squash(await page.textContent('main'));
+    expect(main, path).toContain('Free for 14 days, then one payment');
+    expect(main, path).toContain('No subscription and no ads.');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /free for 14 days, then one payment\. No subscription\./i);
+    expect(main, path).not.toMatch(/(^|\. )One payment\. No subscription/);
+  }
+});
+
 test('privacy and the origin story', async ({ page }) => {
   await page.goto('/');
   const privacy = squash(await page.locator('#privacy').textContent());
