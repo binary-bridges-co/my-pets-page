@@ -2,6 +2,8 @@
 // site/src/content/en.ts or comes from site/src/lib/launch.ts, and both are held to the public rules here,
 // and to the owner's decisions of 21 Nov 2026 (my-pets-ios#312) so the wrong claims cannot come back.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { fixtureConfig, realConfig } from '../../site/src/config/launch';
 import * as copy from '../../site/src/content/en';
@@ -163,6 +165,11 @@ test('money: "Free for 14 days, then one payment", never the payment without the
     for (const amount of s.match(/US\$[\d.,-]+/g) ?? []) assert.ok(['US$9.99', 'US$19.99', 'US$20-50'].includes(amount.replace(/[.,]$/, '')), `${amount} in: ${s}`);
     assert.ok(!/% off|discount|save \d|only \d+ (days|hours) left|countdown|hurry/i.test(s), s);
   }
+});
+
+test("the comparison's fallback wording, if ever used, tells the free 14 days before the one payment", () => {
+  const research = readFileSync(join(process.cwd(), 'docs/research/subscription-prices.md'), 'utf8');
+  assert.ok(research.includes('"Many pet apps charge every year. My Pets is free for 14 days, then one payment."'));
 });
 
 test('the fact sheet: App Store name, Lifestyle, iPhone, English and Spanish', () => {
