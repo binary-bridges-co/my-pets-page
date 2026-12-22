@@ -74,6 +74,14 @@ test('validate accepts both configs and refuses bad ids, dates, emails and media
   for (const [change, message] of bad) assert.throws(() => validate({ ...realConfig, ...change }), message, JSON.stringify(change));
 });
 
+test("validate: once the app is available, the launch price's last day must be set", () => {
+  const available = withStore({ state: 'available', id: '123456789' });
+  // Without it, a build made after the window would still show the launch price.
+  assert.throws(() => validate(available), /launchPrice\.endsOn is required once appStore is 'available'/);
+  assert.doesNotThrow(() => validate({ ...available, launchPrice: { ...available.launchPrice, endsOn: '2027-03-01' } }));
+  assert.doesNotThrow(() => validate(withStore({ state: 'coming-soon' })));
+});
+
 test('badge: a text label until release; Apple artwork linking to the listing after; never a pre-order', () => {
   assert.deepEqual(badge(withStore({ state: 'coming-soon' })), { kind: 'label', text: 'Coming soon to the App Store' });
   const tagged = badge(withStore({ state: 'available', id: '123456789', campaign: 'press' }));

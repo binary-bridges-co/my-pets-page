@@ -59,6 +59,9 @@ export function validate(config: LaunchConfig): void {
   if (config.releaseDate !== null && !isIsoDate(config.releaseDate)) fail(`releaseDate is not a date: ${config.releaseDate}`);
   if (config.launchPrice.trialDays !== 14) fail('launchPrice.trialDays must be 14, the length the copy in content/en.ts states');
   if (config.launchPrice.endsOn !== null && !isIsoDate(config.launchPrice.endsOn)) fail(`launchPrice.endsOn is not a date: ${config.launchPrice.endsOn}`);
+  if (store.state === 'available' && config.launchPrice.endsOn === null) {
+    fail("launchPrice.endsOn is required once appStore is 'available': set the last day of the launch price, so a later build can't show it");
+  }
   if (config.pressEmail !== null && !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(config.pressEmail)) fail(`pressEmail is not an address: ${config.pressEmail}`);
   const video = config.previewVideo;
   if (video) {
